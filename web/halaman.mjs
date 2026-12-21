@@ -24,6 +24,9 @@ export function halaman(T, { kampus, rilis, versi, akar, ukuran, cerita }) {
     lama: angka(sf12.udara / jauh.udara, 0), boros: angka(sf12.energi / jauh.energi, 0), tabrak: angka(ramai.jumlahTabrak, 0), kirim: angka(ramai.jumlahKirim, 0) };
   const pasang = s => s.replace(/\{(\w+)\}/g, (_, k) => isi[k]);
 
+  /* di HP angkanya berganti bersama teks babaknya, tidak memakai papan yang berganti-ganti */
+  const angkaHp = b => `<div class="angka" aria-hidden="true"><p class="besar"><b>${angka(b.pdr, 0)}%</b> <span>${b.n > 1 ? T.hudRata : T.hudSampai}</span></p><div class="batang"><i style="width:${b.pdr.toFixed(1)}%"></i></div><dl>${[[T.hudSf, `SF${b.sf}`], [T.hudUdara, `${angka(b.udara, 0)} ms`], [T.hudEnergi, `${angka(b.energi, 0)} mJ`]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl></div>`;
+
   /* nasib transmisi per node, dari skenario empat node di cerita */
   const nasib = [...ramai.node].sort((a, b) => a.jarak - b.jarak).map(n => `<div class="nasib tumbuh"><span>${n.jarak} m</span><div>${[["ok", n.sampai], ["tb", n.tabrak], ["hl", 100 - n.sampai - n.tabrak]].map(([k, v]) => `<i class="${k}" style="width:${v.toFixed(2)}%">${v >= 9 ? angka(v, 0) + "%" : ""}</i>`).join("")}</div></div>`).join("");
   /* PDR terhadap jumlah node, jaraknya sama semua */
@@ -62,7 +65,7 @@ export function halaman(T, { kampus, rilis, versi, akar, ukuran, cerita }) {
   <canvas id="adegan" role="img" aria-label="${esc(T.altAdegan)}"></canvas>
   <div class="kolom">
     <div class="babak buka"><h1>${T.judul}</h1><p>${T.intro}</p><div class="tombol"><a class="btn biru" href="${sim}">${T.buka}</a><a class="btn" href="#unduh">${T.unduh}</a></div></div>
-    ${T.babak.map(([a, b]) => `<div class="babak"><h2>${pasang(a)}</h2><p>${pasang(b)}</p></div>`).join("\n    ")}
+    <div class="babakan">${T.babak.map(([a, b], i) => `<div class="babak"><h2>${pasang(a)}</h2><p>${pasang(b)}</p>${angkaHp(cerita.babak[i])}</div>`).join("\n    ")}</div>
     <div class="papan" id="papan" aria-hidden="true"><p class="besar"><b><span id="n-pdr">${angka(dekat.pdr, 0)}</span>%</b> <span id="n-ketpdr">${T.hudSampai}</span></p>
       <div id="seratus">${"<i></i>".repeat(100)}</div>
       <dl><div><dt>${T.hudJarak}</dt><dd id="n-jarak"></dd></div><div><dt>${T.hudSf}</dt><dd id="n-sf"></dd></div><div><dt>${T.hudUdara}</dt><dd id="n-udara"></dd></div><div><dt>${T.hudEnergi}</dt><dd id="n-energi"></dd></div></dl></div>

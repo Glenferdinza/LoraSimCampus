@@ -46,10 +46,13 @@ a:hover { text-decoration-thickness: 2px; }
 /* ---------- cerita ---------- */
 .panggung { position: relative; padding-block: 48px; }
 .kolom { max-width: 1240px; margin-inline: auto; padding-inline: max(20px, 3vw); }
-.babak + .babak { margin-top: 40px; }
+.babak + .babak, .babakan .babak { margin-top: 40px; }
 .babak p { font-size: 19px; max-width: 40ch; margin-top: 18px; color: var(--redup); }
 .babak .tombol { margin-top: 28px; }
-.papan, #adegan { display: none; }
+.babakan, .js .babakan { display: contents; }
+.papan, .angka, #adegan { display: none; }
+.batang { height: 8px; margin-top: 10px; background: var(--garis); }
+.batang i { display: block; height: 100%; background: var(--biru); }
 .js .cerita { height: 520vh; margin-top: calc(-1 * var(--kop)); }
 .js .panggung { position: sticky; top: 0; height: 100vh; height: 100svh; padding: var(--kop) 0 0; overflow: hidden; display: grid; align-items: center; }
 .js #adegan { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -220,23 +223,29 @@ footer p { max-width: 78ch; color: var(--redup); }
   :root { --kop: 54px; font-size: 16px; }
   .kop { font-size: 15px; }
   .pengantar, .rekom, .dua, .keluar { grid-template-columns: minmax(0, 1fr); }
-  .js .panggung { align-items: start; }
-  .keluar > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 18px; }
-  .kecil { width: 96px; height: auto; margin: 0; grid-row: 1 / 3; }
-  .gelombang .isi path { stroke-width: 2.25; }
-  .js .kolom { width: 100%; padding: 22px 20px 0; }
-  .js .babak, .js .babak.buka { align-self: start; }
+  /* Cerita di HP: peta menempel di bawah menu, teks di bawahnya berganti di tempat dengan digeser, tanpa memudar.
+     Margin peta dan teks saling meniadakan supaya keduanya lepas bersamaan di akhir cerita. */
+  .js .cerita { height: auto; margin-top: 0; --peta: max(44vh, 226px); --peta: max(44svh, 226px); --ruang: calc(100vh - var(--kop) - var(--peta)); --ruang: calc(100svh - var(--kop) - var(--peta)); }
+  .js .panggung { position: static; height: auto; padding: 0; overflow: visible; display: flex; flex-direction: column; align-items: stretch; }
+  .js .panggung::after { content: ""; order: 3; flex: none; height: 230vh; height: 230svh; }
+  .js .kolom { display: contents; }
+  .js .babak.buka { order: 0; align-self: stretch; padding: 26px 20px 0; will-change: auto; }
+  .js #adegan { order: 1; position: sticky; z-index: 1; inset: auto; top: var(--kop); flex: none; height: var(--peta); margin-bottom: var(--ruang); background: #fff; }
+  .js .babakan { order: 2; position: sticky; top: calc(var(--kop) + var(--peta)); flex: none; height: var(--ruang); margin-top: calc(-1 * var(--ruang)); overflow: hidden; display: grid; background: #fff; }
+  .js .babakan .babak { visibility: visible; align-self: stretch; padding: 14px 20px 0; transform: translateY(100%); transition: transform .32s cubic-bezier(.65, 0, .35, 1); }
+  .js .babakan .babak.kini { transform: none; }
+  .js .babakan .babak.lewat { transform: translateY(-100%); }
+  .js .papan { display: none; }
+  .js .angka { display: block; margin-top: 18px; }
   h1 { font-size: clamp(31px, 9.4vw, 42px); }
   .js .babak h2 { font-size: 26px; }
   .babak p { font-size: 16px; line-height: 1.45; margin-top: 10px; }
   .babak .tombol { margin-top: 18px; }
-  .js .papan { margin-top: 14px; }
   .besar { flex-wrap: nowrap; gap: 0 10px; line-height: 1.2; }
   .besar b { font-size: 46px; }
-  #seratus { grid-template-columns: repeat(50, 1fr); gap: 2px; max-width: none; margin-top: 10px; }
-  .papan dl { margin-top: 12px; padding-top: 8px; gap: 2px 12px; grid-template-columns: repeat(3, auto); }
-  .papan dl div:nth-child(1) { display: none; }
-  .papan dt { font-size: 13px; }
+  .angka dl { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 2px 12px; margin-top: 14px; }
+  .angka dt { font-size: 13px; font-weight: 400; color: var(--redup); }
+  .angka dd { font-weight: 600; }
   .jendela { display: none; }
   .ponsel { position: static; width: min(100%, 340px); margin-inline: auto; }
   .paku { padding-block: calc(var(--kop) + 18px) 14px; }
@@ -256,12 +265,13 @@ footer p { max-width: 78ch; color: var(--redup); }
 
 /* ---------- layar pendek: HP kecil dan HP rebah ---------- */
 @media (max-width: 700px) and (max-height: 740px) {
-  .js .kolom { padding-top: 14px; }
+  .js .cerita { --peta: max(40vh, 226px); --peta: max(40svh, 226px); }
+  .js .babakan .babak { padding-top: 6px; }
+  .js .angka { margin-top: 10px; }
+  .angka dl { margin-top: 8px; }
   .js .babak h2 { font-size: 23px; }
   .js .babak p { font-size: 15px; line-height: 1.4; margin-top: 6px; }
   .besar b { font-size: 38px; }
-  .js .papan { margin-top: 8px; }
-  .papan dl { display: none; }
   .babak .btn { min-height: 44px; padding-inline: 14px; }
   .paku .ket { font-size: 14px; line-height: 1.4; }
   .bagan { min-height: 130px; }

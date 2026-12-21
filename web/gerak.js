@@ -10,11 +10,11 @@ const angka = v => v.toLocaleString(D.lokal, { maximumFractionDigits: 0 });
 const maju = e => { const r = e.getBoundingClientRect(); return batas(-r.top / Math.max(1, r.height - innerHeight)); };
 
 /* ---------- peta jarak: gateway di pusat, jarak node berskala ---------- */
-const kotak = $("#cerita"), kanvas = $("#adegan"), c = kanvas.getContext("2d"), teks = $$(".babak"), papan = $("#papan"), kolom = $(".kolom");
+const kotak = $("#cerita"), kanvas = $("#adegan"), c = kanvas.getContext("2d"), teks = $$(".babak"), papan = $("#papan"), kolom = $(".kolom"), babakan = $(".babakan");
 const isi = Object.fromEntries(["pdr", "jarak", "sf", "udara", "energi", "ketpdr"].map(k => [k, $("#n-" + k)]));
 const paket100 = $$("#seratus i"), urut = paket100.map((_, i) => (i * 37 + 11) % 100);   // urutan acak tetap, supaya yang hilang tersebar
 const N = teks.length, BIRU = "#1757ac", tinta = k => `rgb(20 32 46 / ${k})`;
-let W = 0, H = 0, R = 0, px = 0, py = 0, q = 0, paket = [], gema = [], lalu = 0, berikut = [0, 0, 0, 0], tampak = true, bingkai = 0;
+let W = 0, H = 0, R = 0, px = 0, py = 0, q = 0, paket = [], gema = [], lalu = 0, berikut = [0, 0, 0, 0], tampak = true, bingkai = 0, hp = false;
 
 /* Keadaan di posisi gulir q: antara babak i dan i + 1 */
 function keadaan() {
@@ -53,8 +53,8 @@ function gambar(o) {
   c.clearRect(0, 0, W, H); denah(o.skala); c.lineCap = "round"; c.textAlign = "center"; c.textBaseline = "middle";
   c.font = '500 13px "Schibsted Grotesk", sans-serif';
   for (let d = 50; d <= 250; d += 50) {
-    const r = d * o.skala, k = pudar(r); if (r > R * 1.02) break;
-    c.strokeStyle = tinta(.2 * k); c.lineWidth = 1; c.beginPath(); c.arc(px, py, r, 0, 7); c.fillStyle = `rgb(23 87 172 / ${.05 * k})`; c.fill(); c.stroke();
+    const r = d * o.skala, k = pudar(r), rapat = 50 * o.skala < 42 && d % 100; if (r > R * 1.02) break;   // cincin rapat: labelnya selang-seling
+    c.strokeStyle = tinta(.2 * k); c.lineWidth = 1; c.beginPath(); c.arc(px, py, r, 0, 7); c.fillStyle = `rgb(23 87 172 / ${.05 * k})`; c.fill(); c.stroke(); if (rapat) continue;
     c.lineJoin = "round"; c.lineWidth = 5; c.strokeStyle = `rgb(255 255 255 / ${k})`; c.strokeText(d + " m", px, py + r); c.fillStyle = tinta(.72 * k); c.fillText(d + " m", px, py + r);
   }
   const ns = nodes(o);
@@ -73,7 +73,7 @@ function gambar(o) {
   c.font = '600 14px "Schibsted Grotesk", sans-serif';
   const label = (s, x, y, k = 1) => { c.lineJoin = "round"; c.lineWidth = 5; c.strokeStyle = `rgb(255 255 255 / ${k})`; c.strokeText(s, x, y); c.fillStyle = tinta(k); c.fillText(s, x, y); };
   label("Gateway", px, py - 23);
-  ns.forEach((n, k) => { const s = 7 * n.s; c.fillStyle = "#14202e"; c.fillRect(n.x - s, n.y - s, s * 2, s * 2); const nama = (R > 170 ? `Node ${k + 1}, ` : "") + Math.round(n.d) + " m", bawah = n.y > py;
+  ns.forEach((n, k) => { const s = 7 * n.s; c.fillStyle = "#14202e"; c.fillRect(n.x - s, n.y - s, s * 2, s * 2); const nama = (!hp && R > 170 ? `Node ${k + 1}, ` : "") + Math.round(n.d) + " m", bawah = n.y > py;
     if (bawah && n.x > px) { c.textAlign = "left"; label(nama, n.x + 14, n.y, n.s); c.textAlign = "center"; } else label(nama, n.x, n.y + (bawah ? 21 : -21), n.s); });
 }
 function kirim(o, k) {
@@ -97,9 +97,15 @@ const mulai = () => { if (!bingkai && !diam) bingkai = requestAnimationFrame(lan
 
 const lama = {};
 const tulis = (k, v) => { if (lama[k] !== v) { lama[k] = v; isi[k].textContent = v; } };
+/* Di HP cerita baru berjalan setelah peta menempel di bawah menu. Babak pertama sudah terlihat sebelum itu */
+function babakHp() {
+  const r = kotak.getBoundingClientRect(), jalan = r.height - teks[0].offsetHeight - kanvas.offsetHeight - babakan.offsetHeight;
+  return 1 + batas(($(".kop").offsetHeight - r.top - teks[0].offsetHeight) / jalan) * (N - 1.55);
+}
 function gulirCerita() {
   const r = kotak.getBoundingClientRect(); tampak = r.bottom > 0 && r.top < innerHeight; if (!tampak) return;
-  q = maju(kotak) * (N - .55); const o = keadaan();
+  q = hp ? babakHp() : maju(kotak) * (N - .55); const o = keadaan();
+  if (hp) { const k = o.t < .5 ? o.i : o.j; teks.forEach((e, i) => { if (i) { e.classList.toggle("kini", i === k); e.classList.toggle("lewat", i < k); } }); return lukis(o); }
   teks.forEach((e, i) => {
     const x = q - i, masuk = i ? batas((x + .22) / .16) : 1, keluar = i < N - 1 ? batas((.62 - x) / .14) : 1, k = diam ? +(o.t > .5 ? i === o.j : i === o.i) : Math.min(masuk, keluar);
     e.style.opacity = k; e.style.visibility = k > .01 ? "visible" : "hidden";
@@ -108,6 +114,10 @@ function gulirCerita() {
   const k = diam ? +(q > .5) : batas((q - .72) / .2); papan.style.opacity = k; papan.style.visibility = k > .01 ? "visible" : "hidden";
   tulis("pdr", angka(o.pdr)); tulis("jarak", angka(o.jarak) + " m"); tulis("sf", "SF" + o.sf); tulis("udara", angka(o.udara) + " ms"); tulis("energi", angka(o.energi) + " mJ"); tulis("ketpdr", o.n > 1 ? D.teks.rata : D.teks.sampai);
   const p = Math.round(o.pdr); if (lama.dot !== p) { lama.dot = p; paket100.forEach((e, i) => e.classList.toggle("ada", urut[i] < p)); }
+  lukis(o);
+}
+function lukis(o) {
+  const kini = `SF${o.sf} ${Math.round(o.pdr)}%`; if (lama.kini !== kini) kanvas.dataset.kini = lama.kini = kini;
   if (diam) { paket = nodes(o).map((_, k) => ({ k, t: .5 + k * .1, ekor: o.sf === 12 ? .42 : .07 })); gambar(o); } else mulai();
 }
 
@@ -153,9 +163,10 @@ let antre = 0;
 const gulir = () => { antre = 0; gulirCerita(); gulirSinyal(); gulirLayar(); gulirData(); gulirMenu(); };
 const minta = () => { antre ||= requestAnimationFrame(gulir); };
 function ukur() {
+  hp = innerWidth <= 700; if (hp) for (const e of [...teks, papan]) e.removeAttribute("style");
   const r = Math.min(2, devicePixelRatio || 1); W = kanvas.clientWidth; H = kanvas.clientHeight; kanvas.width = W * r; kanvas.height = H * r; c.setTransform(r, 0, 0, r, 0, 0);
-  const atas = $(".kop").offsetHeight, a = kolom.offsetTop + kolom.offsetHeight, l = kolom.offsetLeft + kolom.offsetWidth;
-  if (W <= 700) { R = Math.min(W * .43, (H - a - 34) / 2); px = W / 2; py = H - R - 16; }
+  const atas = $(".kop").offsetHeight, l = kolom.offsetLeft + kolom.offsetWidth;
+  if (hp) { R = Math.min(W * .45, (H - 28) / 2 / 1.02); px = W / 2; py = H / 2; }
   else { const s = W - l - 24; R = Math.min(s * .47, (H - atas) * .44); px = l + s / 2; py = atas + (H - atas) / 2; }
   kanvas.dataset.r = Math.round(R); gulir(); if (!diam) gambar(keadaan());
 }

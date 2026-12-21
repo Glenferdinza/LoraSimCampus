@@ -91,7 +91,7 @@ def ke(pg, babak):
 
 
 @pytest.mark.parametrize("gerak", ["reduce", "no-preference"])
-@pytest.mark.parametrize("lebar,tinggi", [(1280, 800), (360, 640), (320, 568), (844, 390)])
+@pytest.mark.parametrize("lebar,tinggi", [(1280, 800), (844, 390)])
 def test_cerita_gulir(buka, gerak, lebar, tinggi):
     pg = buka("", lebar, tinggi, gerak=gerak)
     data = json.loads(pg.evaluate("document.getElementById('data').textContent"))
@@ -107,9 +107,13 @@ def test_cerita_gulir(buka, gerak, lebar, tinggi):
         assert pg.evaluate("document.querySelectorAll('#seratus .ada').length") == round(b["pdr"])
         # teks babak, papan angka, dan peta tidak bertumpuk
         assert pg.evaluate("""i => { const a = document.querySelectorAll('.babak')[i], p = papan.getBoundingClientRect();
-            return [...a.children].every(e => { const r = e.getBoundingClientRect(); return r.bottom <= p.top + 2 && r.top >= document.querySelector('.kop').offsetHeight; }); }""", i)
-        assert pg.evaluate("papan.getBoundingClientRect().bottom <= innerHeight - (innerWidth <= 700 ? 2 * adegan.dataset.r : 0)")
+            return [...a.children].filter(e => e.offsetHeight).every(e => { const r = e.getBoundingClientRect(); return r.bottom <= p.top + 2 && r.top >= document.querySelector('.kop').offsetHeight; }); }""", i)
+        assert pg.evaluate("papan.getBoundingClientRect().bottom <= innerHeight")
         assert pg.evaluate("+adegan.dataset.r") >= 95
+    cek_ukur(pg)
+
+
+def cek_ukur(pg):
     if pg.evaluate("getComputedStyle(document.querySelector('.paku')).position") == "sticky":
         assert pg.evaluate("document.querySelector('.paku').scrollHeight <= innerHeight")
         pg.evaluate("scrollTo(0, ukur.offsetTop + ukur.offsetHeight - innerHeight - 40)")
@@ -123,11 +127,37 @@ def test_cerita_gulir(buka, gerak, lebar, tinggi):
     pg.wait_for_function("[...document.querySelectorAll('.tumbuh')].every(e => e.classList.contains('tampil'))")
 
 
+@pytest.mark.parametrize("gerak", ["reduce", "no-preference"])
+@pytest.mark.parametrize("lebar,tinggi", [(390, 844), (360, 640), (320, 568)])
+def test_cerita_hp(buka, gerak, lebar, tinggi):
+    """Di HP peta menempel di bawah menu dan teks di bawahnya berganti di tempat, digeser tanpa memudar."""
+    pg = buka("", lebar, tinggi, gerak=gerak)
+    data = json.loads(pg.evaluate("document.getElementById('data').textContent"))
+    assert not pg.is_visible("#papan")
+    # peta langsung menyusul tombol, tanpa ruang kosong
+    assert pg.evaluate("adegan.getBoundingClientRect().top - document.querySelector('.buka .tombol').getBoundingClientRect().bottom") <= 24
+    for i in (1, 2, 3, 4, 3, 1):
+        pg.evaluate("""n => { const b = document.querySelector('.buka').offsetHeight, t = document.querySelector('.babakan').offsetHeight;
+            scrollTo(0, cerita.offsetTop + b - document.querySelector('.kop').offsetHeight + (cerita.offsetHeight - b - t - adegan.offsetHeight) * (n - 1 + .2) / 3.45); }""", i)
+        pg.wait_for_timeout(500)
+        b = data["babak"][i]
+        assert pg.evaluate("Math.abs(adegan.getBoundingClientRect().top - document.querySelector('.kop').offsetHeight) < 2")
+        assert pg.evaluate("+adegan.dataset.r") >= 95
+        # menu tidak pernah tertutup
+        assert pg.evaluate("[...document.querySelectorAll('.kop a')].filter(e => e.offsetWidth).every(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); })")
+        # peta dan teks menampilkan babak yang sama, hanya satu teks yang terlihat, utuh, dan tidak memudar
+        assert pg.get_attribute("#adegan", "data-kini") == "SF%d %.0f%%" % (b["sf"], b["pdr"])
+        tampak = pg.evaluate("""() => { const w = document.querySelector('.babakan').getBoundingClientRect(); return [...document.querySelectorAll('.babakan .babak')].filter(e => { const r = e.getBoundingClientRect(); return r.bottom > w.top + 1 && r.top < w.bottom - 1; })
+            .map(e => [e.innerText, getComputedStyle(e).opacity, e.querySelector('.angka').getBoundingClientRect().bottom <= Math.min(w.bottom, innerHeight), e.scrollWidth <= e.clientWidth]); }""")
+        assert len(tampak) == 1 and tampak[0][0].count("%.0f%%" % b["pdr"]) == 2 and tampak[0][1:] == ["1", True, True]
+    cek_ukur(pg)
+
+
 def test_tanpa_javascript(browser, situs):
     c = browser.new_context(java_script_enabled=False)
     pg = c.new_page()
     pg.goto(situs[0])
-    for e in pg.locator("h1, h2, .babak p, .perangkat a, .nasib").all():
+    for e in pg.locator("h1, h2, .babak > p, .perangkat a, .nasib").all():
         assert e.is_visible()
     c.close()
 
