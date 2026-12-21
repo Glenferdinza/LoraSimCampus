@@ -480,10 +480,14 @@ function satuBaris() {
   const tabel_ = [...document.querySelectorAll("#isi .gulir > table")], teks_ = SATU_BARIS.map(s => [...document.querySelectorAll(s)]);
   for (const e of teks_.flat()) { e.style.fontSize = ""; e.style.whiteSpace = "nowrap"; }
   for (const e of tabel_) { e.classList.remove("padat", "turun"); }
+  /* Setelan ukuran huruf Android mengalikan semua ukuran, termasuk yang ditulis di sini */
+  const x0 = teks_.flat()[0]; let skala = 1;
+  if (x0) { x0.style.fontSize = "100px"; skala = parseFloat(getComputedStyle(x0).fontSize) / 100; x0.style.fontSize = ""; }
+  const batas = HURUF_MIN * Math.sqrt(skala);
   const ukur = teks_.map(g => g.filter(e => e.clientWidth).map(e => { const px = parseFloat(getComputedStyle(e).fontSize); return { e, px, muat: e.scrollWidth > e.clientWidth ? Math.floor(px * e.clientWidth / e.scrollWidth * 4 - 0.5) / 4 : px }; }));
   for (const g of ukur) {
-    const kecil = Math.min(...g.filter(x => x.muat >= HURUF_MIN).map(x => x.muat));
-    for (const x of g) { if (x.muat < HURUF_MIN) x.e.style.whiteSpace = ""; if (kecil < x.px) x.e.style.fontSize = kecil + "px"; }
+    const kecil = Math.min(...g.filter(x => x.muat >= batas).map(x => x.muat));
+    for (const x of g) { if (x.muat < batas) x.e.style.whiteSpace = ""; if (kecil < x.px) x.e.style.fontSize = kecil / skala + "px"; }
   }
   const lewat = e => e.scrollWidth > e.parentElement.clientWidth + 1, sempit = tabel_.filter(lewat);
   for (const e of sempit) e.classList.add("padat");

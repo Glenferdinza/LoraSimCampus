@@ -7,7 +7,7 @@ import sys
 import uuid
 
 APP = "LoRa Campus Simulator"
-VERSI = "1.0.1"
+VERSI = "1.0.2"
 DIR = os.path.dirname(os.path.abspath(__file__))
 UI = os.path.join(DIR, "ui", "index.html")
 DEFAULT_CONFIG = os.path.join(DIR, "data", "default_config.json")
