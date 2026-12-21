@@ -64,14 +64,11 @@ const kepala = (syarat, tujuan, akar) => `<link rel="icon" href="${akar}ikon.svg
 <script>
 { const b = new URLSearchParams(location.search).get("lang"); try { if (b === "id" || b === "en") localStorage.setItem("bahasa", b); } catch {}
   if (matchMedia("(max-width: 900px)").matches === ${syarat}) location.replace("${tujuan}"); }
-</script>
-<style>.ke-situs { display: flex; align-items: center; } .ke-situs img { width: 28px; height: 28px; } header.bar { gap: 14px; } .kop .ke-situs { width: 40px; height: 48px; } .kop .ke-situs:has(+ #b-kembali:not([hidden])) { display: none; }</style>`;
-const situs = akar => `<a class="ke-situs" href="${akar}" title="Halaman utama / Home" aria-label="Halaman utama / Home"><img src="${akar}ikon.svg" alt=""></a>`;
+</script>`;
 const skrip = f => `<script src="${f}"></script>`;
 
 let a = teks("app/ui/index.html");
 a = ganti(a, '<link rel="stylesheet" href="style.css">', '<link rel="stylesheet" href="style.css">\n' + kepala(true, "hp/", "../"));
-a = ganti(a, '<header class="bar">', '<header class="bar">\n  ' + situs("../"));
 a = ganti(a, skrip("i18n.js"), ["data.js", "mesin.js", "api.js", "i18n.js"].map(skrip).join("\n"));
 a = ganti(a, skrip("app.js"), [skrip("app.js"), skrip("browser.js")].join("\n"));
 tulis("simulator/index.html", a);
@@ -79,7 +76,6 @@ tulis("simulator/index.html", a);
 let b = teks("android/www/index.html");
 b = ganti(b, '<link rel="icon" href="data:,">\n', "");
 b = ganti(b, '<link rel="stylesheet" href="hp.css">', '<link rel="stylesheet" href="hp.css">\n' + kepala(false, "../", "../../"));
-b = ganti(b, '<header class="kop">', '<header class="kop">\n  ' + situs("../../"));
 b = ganti(b, "Perbarui Android System WebView dan Chrome di Play Store, lalu buka lagi aplikasi ini.", "Browser ini terlalu lama. Perbarui browsermu, lalu muat ulang halaman ini.");
 b = ganti(b, "Update Android System WebView and Chrome in the Play Store, then reopen this app.", "This browser is too old. Update it, then reload this page.");
 b = ganti(b, skrip("hp.js"), [skrip("hp.js"), skrip("browser.js")].join("\n"));

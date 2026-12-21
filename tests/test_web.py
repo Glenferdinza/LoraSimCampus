@@ -242,10 +242,33 @@ def test_hp(buka, situs):
         pg.tap("#b-data")
     pg.tap("#nav button:last-child")
     pg.tap("text=Metode")
-    assert pg.is_visible("#b-kembali") and pg.is_visible("#judul") and not pg.is_visible(".ke-situs")
+    assert pg.is_visible("#b-kembali") and pg.is_visible("#judul")
     pg.tap("#b-kembali")
-    pg.tap(".ke-situs")
-    pg.wait_for_url(situs[0])
+    assert not pg.locator(".kop img, .kop a").count()
+
+
+# Label, judul grafik, judul tabel, dan tombol yang pendek tidak boleh turun baris
+TURUN = """() => [...document.querySelectorAll('.baris > label, .atur > label, .grafik h3, .angka-dua span, .dua-tombol .btn, .menu b, .menu small, #isi th')]
+  .filter(e => e.clientWidth && e.innerText.split(/\\s+/).length < 6)
+  .filter(e => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map(c => Math.round(c.top / 6))).size > 1; }).map(e => e.innerText)"""
+
+
+@pytest.mark.parametrize("lebar,b", [(360, "id"), (360, "en"), (412, "id"), (1280, "id"), (1280, "en")])
+def test_satu_baris(buka, lebar, b):
+    hp = lebar < 900
+    pg = buka(f"simulator/{'hp/' if hp else ''}?lang={b}", lebar, 760)
+    pg.wait_for_selector("#rekom li" if hp else "#rekom svg")
+    assert pg.evaluate(TURUN) == []
+    if hp:
+        for j in pg.evaluate("BAGIAN.map(x => x[0])"):
+            pg.evaluate("j => lembarBagian(j)", j)
+            assert pg.evaluate(TURUN) == [], j
+            pg.evaluate("selesaiLembar()")
+    pg.click("#b-jalan" if hp else ".jalan .btn.utama")
+    pg.wait_for_selector(".grafik svg", timeout=60000)
+    pg.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)")
+    pg.wait_for_timeout(100)
+    assert pg.evaluate(TURUN) == []
 
 
 CONTOH = """() => {

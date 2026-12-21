@@ -44,14 +44,14 @@ button, input, select { font: inherit; color: inherit; }
 .seg.penuh button { flex: 1; }
 
 .badan { flex: 1; display: flex; min-height: 0; }
-.sisi { width: 332px; flex: none; display: flex; flex-direction: column; background: var(--muka); border-right: 1px solid var(--garis); }
+.sisi { width: 348px; flex: none; display: flex; flex-direction: column; background: var(--muka); border-right: 1px solid var(--garis); }
 .form { flex: 1; overflow-y: auto; padding: 16px 20px; scrollbar-gutter: stable; }
 .form section { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--garis); }
 .form section:last-child { border: 0; margin: 0; }
 .form h2 { font-size: 14px; font-weight: 650; margin-bottom: 8px; }
-.baris { display: grid; grid-template-columns: 1fr 124px; gap: 2px 10px; align-items: center; margin-top: 8px; }
-.baris.lebar { grid-template-columns: 1fr; }
-.baris label { color: var(--teks); }
+.baris { display: grid; grid-template-columns: minmax(0, 1fr) 124px; gap: 2px 10px; align-items: center; margin-top: 8px; }
+.baris.lebar { grid-template-columns: 1fr; row-gap: 6px; }
+.baris label { color: var(--teks); font-size: 13px; }
 .ket { grid-column: 1 / -1; font-size: 12px; color: var(--teks2); }
 .galat { grid-column: 1 / -1; font-size: 12px; color: var(--salah); }
 input[type=text], input[type=date], input[type=time], select { width: 100%; height: 32px; padding: 4px 8px; border: 1px solid var(--garis-kuat); border-radius: 6px; background: var(--muka); }
@@ -97,11 +97,17 @@ td { text-align: right; padding: 7px 10px; border-bottom: 1px solid var(--garis)
 tr:last-child td { border-bottom: 0; }
 th.kiri, td.kiri { text-align: left; }
 .gulir { overflow-x: auto; }
+th { white-space: nowrap; }
+.padat { font-size: 13px; }
+.padat th, .padat td { padding-left: 6px; padding-right: 6px; }
+.padat th { font-size: 11px; }
+.turun th:not(.pendek) { white-space: normal; }
 .tnode td, .tnode th { padding: 5px 6px; text-align: left; }
 .titik { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
 
 .grafik { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 16px; margin: 16px 0; }
 .grafik .atas { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; min-height: 30px; }
+.grafik .atas h3 { flex: 1; min-width: 0; }
 .grafik .atas button { margin-left: auto; }
 .grafik svg { width: 100%; height: auto; display: block; }
 .kosong { max-width: 60ch; padding: 48px 0; }
@@ -125,7 +131,7 @@ th.kiri, td.kiri { text-align: left; }
   .skenario .peta { max-width: 460px; margin: 0 auto; }
   .bar { gap: 12px; }
   .tabs button { padding: 0 8px; }
-  .sisi { width: 304px; }
+  .sisi { width: 336px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
@@ -154,6 +160,7 @@ th.kiri, td.kiri { text-align: left; }
 .baca figcaption { margin-top: 6px; }
 .baca .gulir { margin: 0 0 18px; }
 .baca th, .baca td { text-align: left; vertical-align: top; white-space: normal; font-size: 16px; color: #000; border: 1px solid #000; padding: 6px 10px; }
+.baca .pendek { white-space: nowrap; }
 .baca tr:last-child td { border-bottom: 1px solid #000; }
 @media (max-width: 1100px) {
   .bar { gap: 8px; padding: 0 12px 0 16px; }

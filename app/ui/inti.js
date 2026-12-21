@@ -273,7 +273,7 @@ function buatPeta() {
 /* ---------- hasil ---------- */
 const SEBAB = [["tabrakan", "causeCollision"], ["di_bawah_sensitivitas", "causeSens"], ["hilang_di_link", "causeLink"], ["hilang_saat_ack", "causeAck"], ["gateway_penuh", "causeFull"]];
 function tabel(kolom_, baris) {
-  return h("div", { class: "gulir" }, h("table", {}, h("thead", {}, h("tr", {}, kolom_.map(k => h("th", { class: k.kiri && "kiri", scope: "col" }, k.judul)))),
+  return h("div", { class: "gulir" }, h("table", {}, h("thead", {}, h("tr", {}, kolom_.map(k => h("th", { class: (k.kiri ? "kiri" : "") + (String(k.judul).split(" ").length < 3 ? " pendek" : ""), scope: "col" }, k.judul)))),
     h("tbody", {}, baris.map(b => h("tr", {}, kolom_.map(k => { const v = k.v(b); return h("td", { class: k.kiri && "kiri" }, typeof v === "number" ? angka(v, k.d ?? 2) : v); }))))));
 }
 function kartuGrafik(nama, judul, svg) {
@@ -449,12 +449,13 @@ function isiMetode() {
 /* ---------- buku panduan (isi di panduan.js, dibuat dari docs/ oleh tools/build_handbook.py) ---------- */
 function gambarPanduan() {
   const d = $("panduan"), teks = v => v.map(([s, tebal]) => tebal ? h("b", {}, s) : s), bab = [];
+  const sel = (tag, a, batas) => { const e = h(tag, {}, teks(a)); if (e.textContent.trim().split(/\s+/).length < batas) e.className = "pendek"; return e; };
   const isi = PANDUAN[st.lang].map(([k, v, x]) => {
     if (k === "h1") { bab.push(v); return h("h3", { id: "bab-" + bab.length, tabindex: -1 }, v); }
     if (k === "h2") return h("h4", {}, v);
     if (k === "ul" || k === "ol") return h(k, {}, v.map(a => h("li", {}, teks(a))));
     if (k === "img") return h("figure", {}, h("img", { src: "panduan/" + v, width: x.w, height: x.h, alt: x.alt, style: `max-width:${x.cm}cm` }), h("figcaption", {}, x.alt));
-    if (k === "table") return h("div", { class: "gulir" }, h("table", {}, h("thead", {}, h("tr", {}, v[0].map(a => h("th", {}, teks(a))))), h("tbody", {}, v.slice(1).map(r => h("tr", {}, r.map(a => h("td", {}, teks(a))))))));
+    if (k === "table") return h("div", { class: "gulir" }, h("table", {}, h("thead", {}, h("tr", {}, v[0].map(a => sel("th", a, 4)))), h("tbody", {}, v.slice(1).map(r => h("tr", {}, r.map((a, i) => sel("td", a, i ? 0 : 5)))))));
     return h("p", {}, teks(v));
   });
   const pesan = h("p", { class: "pesan", role: "status" });
@@ -472,3 +473,22 @@ function gambarPanduan() {
 $("b-panduan").addEventListener("click", () => { gambarPanduan(); $("panduan").showModal(); $("panduan").querySelector(".baca").focus(); });
 $("panduan").addEventListener("click", ev => { if (ev.target === ev.currentTarget) ev.currentTarget.close(); });
 
+/* ---------- teks pendek tetap satu baris ----------
+   Huruf dikecilkan seperlunya, sama besar untuk satu kelompok. Yang tetap tidak muat pada ukuran terkecil boleh turun baris. */
+const SATU_BARIS = [".baris > label", ".grafik .atas h3", ".angka-dua span", ".dua-tombol .btn", ".atur > label", ".menu small", ".menu b", ".node-baris small", ".daftar.polos small", ".lembar-kop h2"], HURUF_MIN = 11.5;
+function satuBaris() {
+  const tabel_ = [...document.querySelectorAll("#isi .gulir > table")], teks_ = SATU_BARIS.map(s => [...document.querySelectorAll(s)]);
+  for (const e of teks_.flat()) { e.style.fontSize = ""; e.style.whiteSpace = "nowrap"; }
+  for (const e of tabel_) { e.classList.remove("padat", "turun"); }
+  const ukur = teks_.map(g => g.filter(e => e.clientWidth).map(e => { const px = parseFloat(getComputedStyle(e).fontSize); return { e, px, muat: e.scrollWidth > e.clientWidth ? Math.floor(px * e.clientWidth / e.scrollWidth * 4 - 0.5) / 4 : px }; }));
+  for (const g of ukur) {
+    const kecil = Math.min(...g.filter(x => x.muat >= HURUF_MIN).map(x => x.muat));
+    for (const x of g) { if (x.muat < HURUF_MIN) x.e.style.whiteSpace = ""; if (kecil < x.px) x.e.style.fontSize = kecil + "px"; }
+  }
+  const lewat = e => e.scrollWidth > e.parentElement.clientWidth + 1, sempit = tabel_.filter(lewat);
+  for (const e of sempit) e.classList.add("padat");
+  for (const e of sempit.filter(lewat)) e.classList.add("turun");
+}
+new MutationObserver(m => { if (m.some(x => !x.target.closest?.("svg, small, .jalan, .tip, .toast"))) satuBaris(); }).observe(document.body, { childList: true, subtree: true });
+addEventListener("resize", satuBaris);
+document.addEventListener("toggle", satuBaris, true);

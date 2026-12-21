@@ -42,7 +42,11 @@ main h3 { font-size: 16px; font-weight: 650; }
 .btn.utama:active:not(:disabled) { background: var(--biru-tua); }
 .btn.tipis { border-color: transparent; background: none; padding: 8px; min-height: 44px; font-weight: 500; white-space: nowrap; }
 .btn.lebar { width: 100%; }
+.ket + .btn { margin-top: 16px; }
+.kartu > h2 + .seg { margin-top: 12px; }
+.kartu > h2 + .ket { margin-top: 4px; }
 .btn.bahaya { color: var(--salah); width: 100%; margin-top: 24px; }
+.dua-tombol .btn { padding: 8px; min-width: 0; }
 .dua-tombol { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
 
 .seg { display: flex; border: 1px solid var(--garis-kuat); border-radius: 10px; overflow: hidden; background: var(--muka); }
@@ -58,8 +62,8 @@ main h3 { font-size: 16px; font-weight: 650; }
 .peta .node:focus { outline: none; }
 .peta .node:focus-visible .cincin { stroke: var(--teks); stroke-width: 2; }
 .atur { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
-.atur label { margin-right: auto; }
-.atur input[type=text] { width: 88px; text-align: center; }
+.atur label { margin-right: auto; min-width: 0; }
+.atur input[type=text] { width: 72px; text-align: center; }
 .atur .btn { flex: none; width: 48px; padding: 0; font-size: 20px; }
 .atur select { flex: 1; min-width: 0; }
 
@@ -79,12 +83,12 @@ main h3 { font-size: 16px; font-weight: 650; }
 .saklar input:checked::before { transform: translateX(20px); }
 .menu { width: 100%; min-height: 60px; display: flex; align-items: center; gap: 12px; border: 0; border-top: 1px solid var(--garis); background: none; padding: 8px 12px 8px 16px; text-align: left; }
 .menu span { flex: 1; min-width: 0; }
-.menu b { font-weight: 600; }
+.menu b { display: block; font-weight: 600; }
 .menu svg { flex: none; width: 20px; height: 20px; color: var(--teks2); }
 .menu:active { background: var(--biru-muda); }
 .menu:focus-visible { outline-offset: -3px; }
 
-.baris { display: grid; grid-template-columns: 1fr minmax(140px, 48%); gap: 6px 12px; align-items: center; margin-top: 16px; }
+.baris { display: grid; grid-template-columns: minmax(0, 1fr) minmax(132px, 42%); gap: 6px 12px; align-items: center; margin-top: 16px; }
 .baris:first-child { margin-top: 0; }
 .baris.lebar { grid-template-columns: 1fr; }
 main .baris > span { font-size: 18px; font-weight: 650; }
@@ -111,11 +115,14 @@ input[type=checkbox]:not([role]) { width: 28px; height: 28px; accent-color: var(
 .nav button:active { background: var(--biru-muda); }
 .nav button:focus-visible { outline-offset: -3px; }
 
-.angka-dua { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.angka-dua { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .angka-dua strong { display: block; font-size: 26px; font-weight: 650; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.angka-dua span { font-size: 14px; color: var(--teks2); }
+.angka-dua > div { min-width: 0; }
+.angka-dua span { display: block; font-size: 14px; color: var(--teks2); }
 .sebab { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--garis); font-size: 15px; }
-.grafik .atas { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -6px -8px 4px 0; }
+.grafik .atas { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin: -6px -8px 4px 0; }
+.grafik .atas h3 { flex: 1; min-width: 0; }
+.grafik .atas .btn { flex: none; font-size: 14px; }
 .grafik .kartu > svg, .pita svg { width: 100%; height: auto; display: block; }
 .grafik .kartu { padding: 12px 12px 12px; }
 table { border-collapse: collapse; width: 100%; font-size: 14px; }
@@ -124,14 +131,16 @@ td { text-align: right; padding: 10px 6px; border-bottom: 1px solid var(--garis)
 tr:last-child td { border-bottom: 0; }
 th.kiri, td.kiri { text-align: left; }
 .gulir { overflow-x: auto; }
+th { white-space: nowrap; }
+.padat { font-size: 13px; }
+.padat th, .padat td { padding-left: 4px; padding-right: 4px; }
 .rinci { background: var(--muka); border: 1px solid var(--garis); border-radius: 12px; }
 .rinci summary { min-height: 56px; display: flex; align-items: center; padding: 0 16px; font-weight: 600; list-style: none; }
 .rinci summary::after { content: "+"; margin-left: auto; font-size: 22px; color: var(--teks2); }
 .rinci[open] summary::after { content: "\2212"; }
 .rinci .kartu { border: 0; border-top: 1px solid var(--garis); border-radius: 0; margin: 0; }
-.rinci td, .rinci th { white-space: nowrap; }
-.rinci th { white-space: normal; min-width: 84px; }
-.rinci th.kiri { min-width: 0; }
+td { white-space: nowrap; }
+.rinci .padat th, .rinci .padat td { padding-left: 8px; padding-right: 8px; }
 .kepala { margin-bottom: 12px; }
 .kepala .kanan { margin-top: 12px; display: grid; gap: 8px; }
 .pilihan p { margin: 6px 0 12px; }
@@ -180,7 +189,8 @@ dialog:focus { outline: none; }
 .baca img { width: 100%; height: auto; display: block; margin: 0 auto; border: 1px solid var(--garis); }
 .baca figcaption { margin-top: 6px; }
 .baca .gulir { margin-bottom: 18px; }
-.baca th, .baca td { text-align: left; vertical-align: top; font-size: 15px; color: #000; border: 1px solid #000 !important; padding: 6px 8px; }
+.baca th, .baca td { text-align: left; vertical-align: top; font-size: 14px; color: #000; border: 1px solid #000 !important; padding: 6px 8px; white-space: normal; }
+.baca .pendek { white-space: nowrap; }
 
 .tip { position: fixed; z-index: 9; pointer-events: none; opacity: 0; background: var(--teks); color: #fff; border-radius: 8px; padding: 8px 12px; font-size: 14px; white-space: pre; font-variant-numeric: tabular-nums; }
 .tip.ada { opacity: 1; }
