@@ -1,6 +1,6 @@
 """Situs statis dari tools/build_web.mjs, dibuka di Edge. Mesinnya sama dengan versi HP (lihat test_mesin_hp.py).
 
-GAMBAR=1 memperbarui tangkapan layar di web/gambar (butuh Pillow dan pypdfium2).
+GAMBAR=1 memperbarui tangkapan layar di web/gambar (butuh Pillow).
 """
 import csv
 import io
@@ -52,9 +52,9 @@ def browser():
 def buka(browser, situs):
     ctx, galat = [], []
 
-    def f(jalur="", lebar=1280, tinggi=800, skala=1):
+    def f(jalur="", lebar=1280, tinggi=800, skala=1, gerak="reduce"):
         hp = lebar < 700
-        c = browser.new_context(viewport={"width": lebar, "height": tinggi}, device_scale_factor=skala, is_mobile=hp, has_touch=hp, accept_downloads=True, reduced_motion="reduce")
+        c = browser.new_context(viewport={"width": lebar, "height": tinggi}, device_scale_factor=skala, is_mobile=hp, has_touch=hp, accept_downloads=True, reduced_motion=gerak)
         ctx.append(c)
         pg = c.new_page()
         pg.set_default_timeout(20000)
@@ -79,6 +79,52 @@ def test_halaman_utama(buka, lebar, jalur):
     assert pg.evaluate("[...document.querySelectorAll('.btn, .kop a')].filter(e => e.offsetWidth && e.scrollWidth > e.clientWidth + 1).length") == 0
     teks = pg.inner_text("body")
     assert "undefined" not in teks and "NaN" not in teks
+
+
+def ke(pg, babak):
+    """Gulir sampai babak cerita ke-n tampil penuh."""
+    pg.evaluate("n => scrollTo(0, cerita.offsetTop + (cerita.offsetHeight - innerHeight) * (n + .2) / 4.45)", babak)
+    pg.wait_for_timeout(250)
+
+
+@pytest.mark.parametrize("gerak", ["reduce", "no-preference"])
+@pytest.mark.parametrize("lebar,tinggi", [(1280, 800), (360, 640), (320, 568), (844, 390)])
+def test_cerita_gulir(buka, gerak, lebar, tinggi):
+    pg = buka("", lebar, tinggi, gerak=gerak)
+    data = json.loads(pg.evaluate("document.getElementById('data').textContent"))
+    assert pg.evaluate("[...document.querySelectorAll('.btn')].every(e => e.scrollWidth <= e.clientWidth)")
+    for i in range(1, 5):
+        ke(pg, i)
+        b = data["babak"][i]
+        assert pg.inner_text("#n-pdr") == "%.0f" % b["pdr"]
+        assert pg.inner_text("#n-sf") == "SF%d" % b["sf"]
+        # hanya satu babak terlihat, dan teksnya memuat angka yang sama dengan papan
+        tampak = pg.evaluate("[...document.querySelectorAll('.babak')].filter(e => getComputedStyle(e).visibility === 'visible' && +getComputedStyle(e).opacity > .9).map(e => e.innerText)")
+        assert len(tampak) == 1 and "%.0f%%" % b["pdr"] in tampak[0]
+        # teks babak dan papan angka tidak bertumpuk
+        assert pg.evaluate("""i => { const a = document.querySelectorAll('.babak')[i], p = papan.getBoundingClientRect();
+            return [...a.children].every(e => { const r = e.getBoundingClientRect(); return r.right <= p.left || r.bottom <= p.top + 2; }); }""", i)
+        assert pg.evaluate("papan.getBoundingClientRect().bottom <= innerHeight * .75")
+    if pg.evaluate("getComputedStyle(document.querySelector('.paku')).position") == "sticky":
+        assert pg.evaluate("document.querySelector('.paku').scrollHeight <= innerHeight")
+        pg.evaluate("scrollTo(0, ukur.offsetTop + ukur.offsetHeight - innerHeight - 40)")
+        pg.wait_for_function("document.getElementById('sf-besar').textContent === 'SF12'")
+    else:
+        pg.click("#pilih-sf button:last-child")
+        assert pg.text_content("#sf-besar") == "SF12"
+    # semua yang masuk dengan animasi akhirnya terlihat
+    for e in pg.query_selector_all(".naik"):
+        e.scroll_into_view_if_needed()
+    pg.wait_for_function("[...document.querySelectorAll('.naik')].every(e => +getComputedStyle(e).opacity === 1)")
+
+
+def test_tanpa_javascript(browser, situs):
+    c = browser.new_context(java_script_enabled=False)
+    pg = c.new_page()
+    pg.goto(situs[0])
+    for e in pg.locator("h1, h2, .babak p, .perangkat a").all():
+        assert e.is_visible()
+    c.close()
 
 
 def test_tautan(buka, situs):
@@ -171,7 +217,6 @@ CONTOH = """() => {
 @pytest.mark.parametrize("b", ["id", "en"])
 def test_gambar(buka, b):
     """Semua gambar situs berasal dari aplikasinya sendiri, dengan skenario contoh di atas."""
-    import pypdfium2
     from PIL import Image
     tujuan = os.path.join(ROOT, "web", "gambar")
     catatan = os.path.join(tujuan, "ukuran.json")
@@ -203,17 +248,8 @@ def test_gambar(buka, b):
     hp = buka("simulator/?lang=" + b, 360, 720, 2)
     hp.wait_for_selector("#rekom li")
     hp.evaluate(CONTOH)
-    hp.wait_for_timeout(800)
-    simpan("hp", hp.screenshot(), 2)
     hp.tap("#jalan .btn")
     hp.wait_for_selector("#a-pdr", timeout=60000)
     hp.wait_for_timeout(500)
     simpan("hasil", hp.screenshot(), 2)
-    d = pypdfium2.PdfDocument(os.path.join(ROOT, "app", "data", "panduan_%s.pdf" % b))
-    dua = [d[i].render(scale=1.1).to_pil() for i in (2, 4)]
-    w, t = dua[0].size
-    lembar = Image.new("RGB", (w * 2 + 24, round(t * .62)), "#fdebc2")
-    for i, x in enumerate(dua):
-        lembar.paste(x, (i * (w + 24), 0))
-    simpan("panduan", lembar, 1.6)
     json.dump(dict(sorted(ukuran.items())), open(catatan, "w", encoding="utf-8", newline="\n"), indent=1)

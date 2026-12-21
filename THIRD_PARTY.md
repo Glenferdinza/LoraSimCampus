@@ -26,3 +26,7 @@ Pembuat LoRaSim tidak terlibat dalam dan tidak mendukung aplikasi ini.
 | cffi, pycparser | MIT, BSD 3-Clause |
 | PyInstaller bootloader | GPL 2.0 dengan pengecualian untuk aplikasi yang dibundel |
 | Microsoft WebView2 SDK | BSD 3-Clause |
+
+## Huruf di situs
+
+Schibsted Grotesk, SIL Open Font License 1.1. Teks lisensinya ada di `web/font/OFL.txt`.

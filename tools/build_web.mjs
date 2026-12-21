@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import { cpSync, copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runInThisContext } from "node:vm";
 import { halaman } from "../web/halaman.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), ".."), p = (...a) => join(ROOT, ...a);
@@ -23,14 +24,26 @@ if (rilis.versi !== versi) throw new Error(`web/rilis.json masih versi ${rilis.v
 const tulis = (f, s) => { mkdirSync(dirname(join(out, f)), { recursive: true }); writeFileSync(join(out, f), s); };
 rmSync(out, { recursive: true, force: true });
 
+/* Simulator: data dan mesinnya dipakai juga untuk menghitung angka di halaman utama */
+const data = `const DATA = ${JSON.stringify({ versi, bawaan: json("app/data/default_config.json"), kampus: json("app/data/campus_config.json"), links: kampus })};\n`;
+const M = runInThisContext(data + teks("android/www/mesin.js") + "\nMESIN");
+function hitung(jarak, sf) {
+  const c = M.bawaanKampus(), a = c.nodes[0]; c.simulasi.sf_list = [sf];
+  c.nodes = jarak.map((d, i) => ({ ...a, id: "Node " + (i + 1), aktif: true, jarak_m: d, sudut_deg: 90 * i, interval_s: 10 + i }));
+  const k = M.periksa(c), r = M.gabung(k, M.tugas(k, false).map(t => M.satuRun(t.cfg, t.sf, t.run, t.jenis)), false).ringkasan, n = x => r.reduce((s, b) => s + b[x + "_mean"], 0);
+  return { jarak: jarak[0], sf, n: jarak.length, pdr: 100 * n("diterima") / n("pesan"), udara: r[0].airtime_ms, energi: n("Etot_node_mJ") / n("diterima"), tabrak: 100 * n("tabrakan") / n("transmisi"), jumlahTabrak: n("tabrakan"), jumlahKirim: n("transmisi") };
+}
+const cerita = { babak: [hitung([45], 7), hitung([220], 7), hitung([220], 12), hitung([220, 60, 150, 230], 12)],
+  kurva: [45, 70, 95, 120, 145, 170, 195, 220].map(d => { const h = hitung([d], 7); return [d, h.pdr, h.energi]; }) };
+
 const T = json("web/teks.json");
-tulis("index.html", halaman(T.id, { kampus, rilis, versi, ukuran, akar: "" }));
-tulis("en/index.html", halaman(T.en, { kampus, rilis, versi, ukuran, akar: "../" }));
-for (const f of ["web.css", "ikon.svg"]) copyFileSync(p("web", f), join(out, f));
+tulis("index.html", halaman(T.id, { kampus, rilis, versi, ukuran, cerita, akar: "" }));
+tulis("en/index.html", halaman(T.en, { kampus, rilis, versi, ukuran, cerita, akar: "../" }));
+cpSync(p("web/font"), join(out, "font"), { recursive: true });
+for (const f of ["web.css", "gerak.js", "ikon.svg"]) copyFileSync(p("web", f), join(out, f));
 cpSync(p("web/gambar"), join(out, "gambar"), { recursive: true, filter: f => !f.endsWith(".json") });
 
 /* Simulator: tampilan dari app/ui atau android/www, mesin dan API dari android/www */
-const data = `const DATA = ${JSON.stringify({ versi, bawaan: json("app/data/default_config.json"), kampus: json("app/data/campus_config.json"), links: kampus })};\n`;
 const sim = join(out, "simulator"), hp = join(sim, "hp");
 cpSync(p("app/ui"), sim, { recursive: true });
 cpSync(p("android/www"), hp, { recursive: true });
