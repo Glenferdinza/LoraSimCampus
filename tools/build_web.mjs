@@ -27,14 +27,20 @@ rmSync(out, { recursive: true, force: true });
 /* Simulator: data dan mesinnya dipakai juga untuk menghitung angka di halaman utama */
 const data = `const DATA = ${JSON.stringify({ versi, bawaan: json("app/data/default_config.json"), kampus: json("app/data/campus_config.json"), links: kampus })};\n`;
 const M = runInThisContext(data + teks("android/www/mesin.js") + "\nMESIN");
-function hitung(jarak, sf) {
-  const c = M.bawaanKampus(), a = c.nodes[0]; c.simulasi.sf_list = [sf];
-  c.nodes = jarak.map((d, i) => ({ ...a, id: "Node " + (i + 1), aktif: true, jarak_m: d, sudut_deg: 90 * i, interval_s: 10 + i }));
+function skenario(jarak) {
+  const c = M.bawaanKampus(), a = c.nodes[0];
+  c.nodes = jarak.map((d, i) => ({ ...a, id: "Node " + (i + 1), aktif: true, jarak_m: d, sudut_deg: 90 * i, interval_s: 10 + i })); return c;
+}
+function hitung(jarak, sf, mode = "unconfirmed") {
+  const c = skenario(jarak); c.simulasi.sf_list = [sf]; c.lorawan.mode = mode;
   const k = M.periksa(c), r = M.gabung(k, M.tugas(k, false).map(t => M.satuRun(t.cfg, t.sf, t.run, t.jenis)), false).ringkasan, n = x => r.reduce((s, b) => s + b[x + "_mean"], 0);
-  return { jarak: jarak[0], sf, n: jarak.length, pdr: 100 * n("diterima") / n("pesan"), udara: r[0].airtime_ms, energi: n("Etot_node_mJ") / n("diterima"), tabrak: 100 * n("tabrakan") / n("transmisi"), jumlahTabrak: n("tabrakan"), jumlahKirim: n("transmisi") };
+  return { jarak: jarak[0], sf, n: jarak.length, pdr: 100 * n("diterima") / n("pesan"), udara: r[0].airtime_ms, energi: n("Etot_node_mJ") / n("diterima"), tabrak: 100 * n("tabrakan") / n("transmisi"), jumlahTabrak: n("tabrakan"), jumlahKirim: n("transmisi"),
+    node: r.map((b, i) => ({ jarak: jarak[i], sampai: 100 * b.diterima_mean / b.transmisi_mean, tabrak: 100 * b.tabrakan_mean / b.transmisi_mean })) };
 }
 const cerita = { babak: [hitung([45], 7), hitung([220], 7), hitung([220], 12), hitung([220, 60, 150, 230], 12)],
-  kurva: [45, 70, 95, 120, 145, 170, 195, 220].map(d => { const h = hitung([d], 7); return [d, h.pdr, h.energi]; }) };
+  kurva: [45, 70, 95, 120, 145, 170, 195, 220].map(d => { const h = hitung([d], 7); return [d, h.pdr, h.energi]; }),
+  jumlah: ["unconfirmed", "confirmed"].map(m => [1, 2, 3, 4, 5, 6, 7, 8].map(n => hitung(Array(n).fill(60), 12, m).pdr)),
+  rekom: M.rekomendasi(skenario([45, 90, 180, 270]), 90) };
 
 const T = json("web/teks.json");
 tulis("index.html", halaman(T.id, { kampus, rilis, versi, ukuran, cerita, akar: "" }));

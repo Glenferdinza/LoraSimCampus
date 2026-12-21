@@ -77,6 +77,9 @@ def test_halaman_utama(buka, lebar, jalur):
     pg.evaluate("Promise.all([...document.images].map(i => { i.loading = 'eager'; return i.decode(); }))")
     # teks tombol dan menu tidak terpotong
     assert pg.evaluate("[...document.querySelectorAll('.btn, .kop a')].filter(e => e.offsetWidth && e.scrollWidth > e.clientWidth + 1).length") == 0
+    assert pg.evaluate("[...document.querySelectorAll('.rekom td, .rekom th')].every(e => e.scrollWidth <= e.clientWidth + 1)")
+    assert pg.evaluate("(t => t.offsetWidth <= t.parentNode.clientWidth)(document.querySelector('.rekom table'))")
+    assert pg.locator(".rekom tbody tr").count() == 4
     teks = pg.inner_text("body")
     assert "undefined" not in teks and "NaN" not in teks
 
@@ -101,10 +104,12 @@ def test_cerita_gulir(buka, gerak, lebar, tinggi):
         # hanya satu babak terlihat, dan teksnya memuat angka yang sama dengan papan
         tampak = pg.evaluate("[...document.querySelectorAll('.babak')].filter(e => getComputedStyle(e).visibility === 'visible' && +getComputedStyle(e).opacity > .9).map(e => e.innerText)")
         assert len(tampak) == 1 and "%.0f%%" % b["pdr"] in tampak[0]
-        # teks babak dan papan angka tidak bertumpuk
+        assert pg.evaluate("document.querySelectorAll('#seratus .ada').length") == round(b["pdr"])
+        # teks babak, papan angka, dan peta tidak bertumpuk
         assert pg.evaluate("""i => { const a = document.querySelectorAll('.babak')[i], p = papan.getBoundingClientRect();
-            return [...a.children].every(e => { const r = e.getBoundingClientRect(); return r.right <= p.left || r.bottom <= p.top + 2; }); }""", i)
-        assert pg.evaluate("papan.getBoundingClientRect().bottom <= innerHeight * .75")
+            return [...a.children].every(e => { const r = e.getBoundingClientRect(); return r.bottom <= p.top + 2 && r.top >= document.querySelector('.kop').offsetHeight; }); }""", i)
+        assert pg.evaluate("papan.getBoundingClientRect().bottom <= innerHeight - (innerWidth <= 700 ? 2 * adegan.dataset.r : 0)")
+        assert pg.evaluate("+adegan.dataset.r") >= 95
     if pg.evaluate("getComputedStyle(document.querySelector('.paku')).position") == "sticky":
         assert pg.evaluate("document.querySelector('.paku').scrollHeight <= innerHeight")
         pg.evaluate("scrollTo(0, ukur.offsetTop + ukur.offsetHeight - innerHeight - 40)")
@@ -113,18 +118,26 @@ def test_cerita_gulir(buka, gerak, lebar, tinggi):
         pg.click("#pilih-sf button:last-child")
         assert pg.text_content("#sf-besar") == "SF12"
     # semua yang masuk dengan animasi akhirnya terlihat
-    for e in pg.query_selector_all(".naik"):
+    for e in pg.query_selector_all(".tumbuh"):
         e.scroll_into_view_if_needed()
-    pg.wait_for_function("[...document.querySelectorAll('.naik')].every(e => +getComputedStyle(e).opacity === 1)")
+    pg.wait_for_function("[...document.querySelectorAll('.tumbuh')].every(e => e.classList.contains('tampil'))")
 
 
 def test_tanpa_javascript(browser, situs):
     c = browser.new_context(java_script_enabled=False)
     pg = c.new_page()
     pg.goto(situs[0])
-    for e in pg.locator("h1, h2, .babak p, .perangkat a").all():
+    for e in pg.locator("h1, h2, .babak p, .perangkat a, .nasib").all():
         assert e.is_visible()
     c.close()
+
+
+def test_tiga_warna():
+    """Situs hanya memakai putih, tinta, dan biru (tinta dan putih boleh ditipiskan)."""
+    for f in ("web.css", "gerak.js", "halaman.mjs"):
+        s = open(os.path.join(ROOT, "web", f), encoding="utf-8").read()
+        assert {w.lower() for w in re.findall(r"#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b(?=[\s;\"'),])", s)} <= {"#fff", "#ffffff", "#14202e", "#1757ac"}, f
+        assert set(re.findall(r"rgb\((\d+ \d+ \d+)", s)) <= {"255 255 255", "20 32 46", "23 87 172"}, f
 
 
 def test_tautan(buka, situs):
@@ -227,24 +240,14 @@ def test_gambar(buka, b):
         g.save(os.path.join(tujuan, "%s_%s.webp" % (nama, b)), quality=86, method=6)
         ukuran["%s_%s.webp" % (nama, b)] = [round(g.width / skala), round(g.height / skala)]
 
-    def kartu(h, judul):
-        k = h.locator(".kartu", has=h.locator("h3", has_text=judul)).first
-        k.evaluate("e => { e.style.border = 0; e.style.borderRadius = 0; e.querySelectorAll('.atas .btn').forEach(x => x.remove()); }")
-        return k.screenshot()
-
     pg = buka("simulator/?lang=" + b, 1280, 800, 2)
     pg.wait_for_selector("#rekom svg")
     pg.evaluate(CONTOH)
     pg.wait_for_function("document.querySelectorAll('#rekom tbody tr').length === 4 && document.querySelector('#rekom').innerText.includes('270')")
-    simpan("rekom", kartu(pg, pg.evaluate("t('recommend')")), 2)
     pg.click(".jalan .btn.utama")
     pg.wait_for_selector(".grafik svg", timeout=60000)
     pg.mouse.move(5, 795)
     simpan("desktop", pg.screenshot(), 2)
-    simpan("sebab", kartu(pg, {"id": "Penyebab transmisi hilang", "en": "lost transmissions"}[b]), 2)
-    pg.click(".jalan .btn:not(.utama)")
-    pg.wait_for_function("st.hasil.jenis === 'sweep' && !st.jalan", timeout=60000)
-    simpan("jumlah", kartu(pg, pg.locator(".grafik .kartu h3").first.inner_text()), 2)
     hp = buka("simulator/?lang=" + b, 360, 720, 2)
     hp.wait_for_selector("#rekom li")
     hp.evaluate(CONTOH)
