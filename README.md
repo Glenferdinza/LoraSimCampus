@@ -1,6 +1,6 @@
 # LoRa Campus Simulator
 
-Aplikasi Windows dan Android untuk mensimulasikan jaringan LoRaWAN kecil: 1 sampai 8 node ke satu gateway. Hasilnya PDR, tabrakan paket, RSSI, SNR, dan energi.
+Aplikasi Windows, Android, dan browser untuk mensimulasikan jaringan LoRaWAN kecil: 1 sampai 8 node ke satu gateway. Hasilnya PDR, tabrakan paket, RSSI, SNR, dan energi.
 
 ## Dua model sinyal
 
@@ -40,6 +40,17 @@ Unduh `LoRaCampusSimulator-x.y.z.apk` dari halaman Releases di HP, lalu ketuk fi
 
 Aplikasi Android tidak meminta izin apa pun dan tidak memakai internet. Mesinnya ditulis ulang ke JavaScript (`android/www/mesin.js`) dengan pembangkit angka acak yang sama. `tests/test_mesin_hp.py` menjalankan 48 jaringan acak di kedua mesin dan membandingkan semua file CSV sampai ke baris paketnya.
 
+## Situs dan versi browser
+
+Situsnya statis: halaman utama (Indonesia dan Inggris) dan simulator di `/simulator/`, yang memilih tampilan desktop atau HP menurut lebar layar. Mesinnya `android/www/mesin.js`, sama dengan versi Android.
+
+```powershell
+node tools\build_web.mjs            # hasil di build/web
+node tools\build_web.mjs --rilis    # catat ukuran dan SHA256 dari dist/ setiap ada versi baru
+```
+
+Untuk Vercel, impor repo ini dan biarkan semua pengaturan bawaannya. `vercel.json` sudah mengatur perintah build dan folder hasil. Tombol unduh mengarah ke GitHub Releases dengan tag `v1.0.0` (mengikuti nomor versi), jadi kedua file di `dist/` harus diunggah ke rilis itu tanpa mengganti namanya.
+
 ## Buku panduan
 
 Tombol `?` di aplikasi membuka buku panduan dan bisa mengunduhnya sebagai PDF. Sumbernya file Word di `docs/`, terpisah untuk Windows dan Android. Setelah mengeditnya, jalankan `python tools\build_handbook.py` (butuh Microsoft Word) supaya PDF dan isi di aplikasi ikut berubah.
@@ -64,6 +75,7 @@ pwsh packaging\build.ps1                          # installer ke folder dist (bu
 | `app/compare.py` | Perbandingan dan kalibrasi dari CSV pengukuran |
 | `app/ui/` | Tampilan (HTML, CSS, JavaScript tanpa pustaka luar) |
 | `android/www/` | Tampilan dan mesin versi HP. `i18n.js`, `charts.js`, dan `inti.js` diambil dari `app/ui/` |
+| `web/` | Halaman utama situs, teksnya (`teks.json`), dan penyesuaian simulator untuk browser |
 | `android/java/` | Pembungkus Android: simpan file, cetak, tombol kembali |
 | `tools/build_campus_data.py` | Membuat ringkasan data dari paket drive test |
 
