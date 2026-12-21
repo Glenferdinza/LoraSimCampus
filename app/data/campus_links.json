@@ -1,0 +1,1555 @@
+{
+ "sumber": "Drive test LoRa kampus UNY 2026, ringkasan per link",
+ "setelan": {
+  "tx_dbm": 17,
+  "bw_khz": 125,
+  "cr": "4/5",
+  "frekuensi_mhz": 915
+ },
+ "bandwidth": 0.2,
+ "mae_pdr_lolo": 11.74,
+ "mae_pdr_teori": 18.14,
+ "mae_pdr_rata": 21.3,
+ "links": [
+  {
+   "jarak_m": 24.7,
+   "sf": 7,
+   "paket": 101,
+   "pdr": 1.0,
+   "rssi": -96.0,
+   "rssi_sd": 5.93,
+   "snr": 9.25,
+   "snr_sd": 0.74
+  },
+  {
+   "jarak_m": 24.7,
+   "sf": 8,
+   "paket": 110,
+   "pdr": 0.9909,
+   "rssi": -99.0,
+   "rssi_sd": 3.71,
+   "snr": 11.25,
+   "snr_sd": 0.5
+  },
+  {
+   "jarak_m": 24.7,
+   "sf": 9,
+   "paket": 107,
+   "pdr": 1.0,
+   "rssi": -98.0,
+   "rssi_sd": 5.93,
+   "snr": 10.25,
+   "snr_sd": 2.64
+  },
+  {
+   "jarak_m": 24.7,
+   "sf": 10,
+   "paket": 107,
+   "pdr": 1.0,
+   "rssi": -103.0,
+   "rssi_sd": 4.45,
+   "snr": 9.75,
+   "snr_sd": 1.48
+  },
+  {
+   "jarak_m": 24.7,
+   "sf": 11,
+   "paket": 106,
+   "pdr": 0.434,
+   "rssi": -105.0,
+   "rssi_sd": 1.48,
+   "snr": 5.0,
+   "snr_sd": 0.74
+  },
+  {
+   "jarak_m": 24.7,
+   "sf": 12,
+   "paket": 102,
+   "pdr": 1.0,
+   "rssi": -104.0,
+   "rssi_sd": 8.15,
+   "snr": 7.75,
+   "snr_sd": 2.04
+  },
+  {
+   "jarak_m": 28.9,
+   "sf": 7,
+   "paket": 106,
+   "pdr": 0.9623,
+   "rssi": -109.0,
+   "rssi_sd": 1.67,
+   "snr": -0.75,
+   "snr_sd": 2.22
+  },
+  {
+   "jarak_m": 28.9,
+   "sf": 8,
+   "paket": 100,
+   "pdr": 1.0,
+   "rssi": -107.0,
+   "rssi_sd": 1.48,
+   "snr": -0.5,
+   "snr_sd": 2.41
+  },
+  {
+   "jarak_m": 28.9,
+   "sf": 9,
+   "paket": 101,
+   "pdr": 1.0,
+   "rssi": -107.0,
+   "rssi_sd": 0.74,
+   "snr": -0.5,
+   "snr_sd": 1.48
+  },
+  {
+   "jarak_m": 28.9,
+   "sf": 10,
+   "paket": 118,
+   "pdr": 0.9746,
+   "rssi": -108.0,
+   "rssi_sd": 1.48,
+   "snr": -6.75,
+   "snr_sd": 5.28
+  },
+  {
+   "jarak_m": 28.9,
+   "sf": 11,
+   "paket": 126,
+   "pdr": 0.9365,
+   "rssi": -106.0,
+   "rssi_sd": 1.48,
+   "snr": -0.25,
+   "snr_sd": 2.04
+  },
+  {
+   "jarak_m": 28.9,
+   "sf": 12,
+   "paket": 93,
+   "pdr": 1.0,
+   "rssi": -103.0,
+   "rssi_sd": 1.48,
+   "snr": 5.25,
+   "snr_sd": 0.93
+  },
+  {
+   "jarak_m": 30.1,
+   "sf": 7,
+   "paket": 101,
+   "pdr": 0.7525,
+   "rssi": -107.0,
+   "rssi_sd": 1.48,
+   "snr": -1.88,
+   "snr_sd": 3.34
+  },
+  {
+   "jarak_m": 30.1,
+   "sf": 8,
+   "paket": 103,
+   "pdr": 0.9806,
+   "rssi": -104.0,
+   "rssi_sd": 2.22,
+   "snr": 3.5,
+   "snr_sd": 2.13
+  },
+  {
+   "jarak_m": 30.1,
+   "sf": 9,
+   "paket": 105,
+   "pdr": 0.9905,
+   "rssi": -104.0,
+   "rssi_sd": 1.48,
+   "snr": 4.0,
+   "snr_sd": 2.22
+  },
+  {
+   "jarak_m": 30.1,
+   "sf": 10,
+   "paket": 102,
+   "pdr": 1.0,
+   "rssi": -101.0,
+   "rssi_sd": 0.74,
+   "snr": 8.5,
+   "snr_sd": 0.5
+  },
+  {
+   "jarak_m": 30.1,
+   "sf": 11,
+   "paket": 103,
+   "pdr": 0.9223,
+   "rssi": -109.0,
+   "rssi_sd": 0.74,
+   "snr": 3.5,
+   "snr_sd": 0.93
+  },
+  {
+   "jarak_m": 30.1,
+   "sf": 12,
+   "paket": 107,
+   "pdr": 1.0,
+   "rssi": -104.0,
+   "rssi_sd": 1.48,
+   "snr": 8.75,
+   "snr_sd": 0.74
+  },
+  {
+   "jarak_m": 31.2,
+   "sf": 7,
+   "paket": 96,
+   "pdr": 0.9688,
+   "rssi": -109.0,
+   "rssi_sd": 2.22,
+   "snr": 4.88,
+   "snr_sd": 2.83
+  },
+  {
+   "jarak_m": 31.2,
+   "sf": 8,
+   "paket": 106,
+   "pdr": 1.0,
+   "rssi": -108.0,
+   "rssi_sd": 4.63,
+   "snr": 7.38,
+   "snr_sd": 4.31
+  },
+  {
+   "jarak_m": 31.2,
+   "sf": 9,
+   "paket": 111,
+   "pdr": 0.982,
+   "rssi": -113.0,
+   "rssi_sd": 3.71,
+   "snr": 1.75,
+   "snr_sd": 4.82
+  },
+  {
+   "jarak_m": 31.2,
+   "sf": 10,
+   "paket": 109,
+   "pdr": 1.0,
+   "rssi": -103.0,
+   "rssi_sd": 2.97,
+   "snr": 9.0,
+   "snr_sd": 1.53
+  },
+  {
+   "jarak_m": 31.2,
+   "sf": 11,
+   "paket": 85,
+   "pdr": 0.5529,
+   "rssi": -112.0,
+   "rssi_sd": 3.71,
+   "snr": 1.88,
+   "snr_sd": 2.69
+  },
+  {
+   "jarak_m": 31.2,
+   "sf": 12,
+   "paket": 101,
+   "pdr": 1.0,
+   "rssi": -106.0,
+   "rssi_sd": 4.45,
+   "snr": 7.25,
+   "snr_sd": 1.67
+  },
+  {
+   "jarak_m": 32.7,
+   "sf": 7,
+   "paket": 104,
+   "pdr": 1.0,
+   "rssi": -99.0,
+   "rssi_sd": 4.45,
+   "snr": 7.75,
+   "snr_sd": 1.62
+  },
+  {
+   "jarak_m": 32.7,
+   "sf": 8,
+   "paket": 100,
+   "pdr": 0.99,
+   "rssi": -100.0,
+   "rssi_sd": 3.34,
+   "snr": 4.5,
+   "snr_sd": 3.34
+  },
+  {
+   "jarak_m": 32.7,
+   "sf": 9,
+   "paket": 106,
+   "pdr": 0.9811,
+   "rssi": -102.0,
+   "rssi_sd": 2.97,
+   "snr": 3.5,
+   "snr_sd": 4.63
+  },
+  {
+   "jarak_m": 32.7,
+   "sf": 10,
+   "paket": 103,
+   "pdr": 1.0,
+   "rssi": -82.0,
+   "rssi_sd": 3.71,
+   "snr": 10.75,
+   "snr_sd": 1.48
+  },
+  {
+   "jarak_m": 32.7,
+   "sf": 11,
+   "paket": 103,
+   "pdr": 0.3981,
+   "rssi": -82.0,
+   "rssi_sd": 2.59,
+   "snr": 6.0,
+   "snr_sd": 0.56
+  },
+  {
+   "jarak_m": 32.7,
+   "sf": 12,
+   "paket": 94,
+   "pdr": 1.0,
+   "rssi": -81.0,
+   "rssi_sd": 5.93,
+   "snr": 9.25,
+   "snr_sd": 0.74
+  },
+  {
+   "jarak_m": 37.4,
+   "sf": 7,
+   "paket": 101,
+   "pdr": 0.9802,
+   "rssi": -97.0,
+   "rssi_sd": 2.22,
+   "snr": 8.25,
+   "snr_sd": 0.79
+  },
+  {
+   "jarak_m": 37.4,
+   "sf": 8,
+   "paket": 107,
+   "pdr": 1.0,
+   "rssi": -98.0,
+   "rssi_sd": 2.97,
+   "snr": 9.25,
+   "snr_sd": 1.48
+  },
+  {
+   "jarak_m": 37.4,
+   "sf": 9,
+   "paket": 105,
+   "pdr": 1.0,
+   "rssi": -99.0,
+   "rssi_sd": 2.22,
+   "snr": 10.25,
+   "snr_sd": 1.48
+  },
+  {
+   "jarak_m": 37.4,
+   "sf": 10,
+   "paket": 104,
+   "pdr": 1.0,
+   "rssi": -98.0,
+   "rssi_sd": 0.74,
+   "snr": 10.5,
+   "snr_sd": 1.11
+  },
+  {
+   "jarak_m": 37.4,
+   "sf": 11,
+   "paket": 90,
+   "pdr": 0.9,
+   "rssi": -106.0,
+   "rssi_sd": 2.59,
+   "snr": 4.75,
+   "snr_sd": 2.04
+  },
+  {
+   "jarak_m": 37.4,
+   "sf": 12,
+   "paket": 103,
+   "pdr": 1.0,
+   "rssi": -104.0,
+   "rssi_sd": 2.22,
+   "snr": 8.25,
+   "snr_sd": 0.74
+  },
+  {
+   "jarak_m": 44.3,
+   "sf": 7,
+   "paket": 114,
+   "pdr": 0.9737,
+   "rssi": -110.0,
+   "rssi_sd": 1.48,
+   "snr": 5.5,
+   "snr_sd": 1.85
+  },
+  {
+   "jarak_m": 44.3,
+   "sf": 8,
+   "paket": 115,
+   "pdr": 1.0,
+   "rssi": -112.0,
+   "rssi_sd": 2.04,
+   "snr": 4.25,
+   "snr_sd": 2.13
+  },
+  {
+   "jarak_m": 44.3,
+   "sf": 9,
+   "paket": 100,
+   "pdr": 0.92,
+   "rssi": -118.0,
+   "rssi_sd": 0.74,
+   "snr": -5.0,
+   "snr_sd": 2.32
+  },
+  {
+   "jarak_m": 44.3,
+   "sf": 10,
+   "paket": 104,
+   "pdr": 0.9808,
+   "rssi": -113.0,
+   "rssi_sd": 2.22,
+   "snr": 4.0,
+   "snr_sd": 2.59
+  },
+  {
+   "jarak_m": 44.3,
+   "sf": 11,
+   "paket": 105,
+   "pdr": 0.6667,
+   "rssi": -112.0,
+   "rssi_sd": 2.22,
+   "snr": 3.88,
+   "snr_sd": 2.04
+  },
+  {
+   "jarak_m": 44.3,
+   "sf": 12,
+   "paket": 108,
+   "pdr": 1.0,
+   "rssi": -114.0,
+   "rssi_sd": 1.48,
+   "snr": 4.75,
+   "snr_sd": 1.11
+  },
+  {
+   "jarak_m": 46.6,
+   "sf": 7,
+   "paket": 105,
+   "pdr": 0.6762,
+   "rssi": -113.0,
+   "rssi_sd": 0.74,
+   "snr": -3.0,
+   "snr_sd": 1.85
+  },
+  {
+   "jarak_m": 46.6,
+   "sf": 8,
+   "paket": 107,
+   "pdr": 0.9065,
+   "rssi": -106.0,
+   "rssi_sd": 0.74,
+   "snr": -4.38,
+   "snr_sd": 3.2
+  },
+  {
+   "jarak_m": 46.6,
+   "sf": 9,
+   "paket": 108,
+   "pdr": 0.5093,
+   "rssi": -113.0,
+   "rssi_sd": 0.74,
+   "snr": -7.75,
+   "snr_sd": 3.71
+  },
+  {
+   "jarak_m": 46.6,
+   "sf": 10,
+   "paket": 110,
+   "pdr": 1.0,
+   "rssi": -113.0,
+   "rssi_sd": 0.74,
+   "snr": -6.0,
+   "snr_sd": 1.71
+  },
+  {
+   "jarak_m": 46.6,
+   "sf": 11,
+   "paket": 113,
+   "pdr": 0.8319,
+   "rssi": -111.0,
+   "rssi_sd": 0.74,
+   "snr": -8.5,
+   "snr_sd": 1.58
+  },
+  {
+   "jarak_m": 46.6,
+   "sf": 12,
+   "paket": 108,
+   "pdr": 1.0,
+   "rssi": -111.0,
+   "rssi_sd": 0.5,
+   "snr": -8.5,
+   "snr_sd": 2.22
+  },
+  {
+   "jarak_m": 46.9,
+   "sf": 7,
+   "paket": 92,
+   "pdr": 0.8152,
+   "rssi": -112.0,
+   "rssi_sd": 2.97,
+   "snr": 0.0,
+   "snr_sd": 4.26
+  },
+  {
+   "jarak_m": 46.9,
+   "sf": 8,
+   "paket": 102,
+   "pdr": 0.951,
+   "rssi": -114.0,
+   "rssi_sd": 1.48,
+   "snr": -2.5,
+   "snr_sd": 2.78
+  },
+  {
+   "jarak_m": 46.9,
+   "sf": 9,
+   "paket": 111,
+   "pdr": 0.7568,
+   "rssi": -116.0,
+   "rssi_sd": 1.48,
+   "snr": -11.12,
+   "snr_sd": 2.04
+  },
+  {
+   "jarak_m": 46.9,
+   "sf": 10,
+   "paket": 103,
+   "pdr": 0.9612,
+   "rssi": -115.0,
+   "rssi_sd": 1.48,
+   "snr": -5.0,
+   "snr_sd": 5.19
+  },
+  {
+   "jarak_m": 46.9,
+   "sf": 11,
+   "paket": 111,
+   "pdr": 0.982,
+   "rssi": -114.0,
+   "rssi_sd": 1.48,
+   "snr": -2.75,
+   "snr_sd": 2.04
+  },
+  {
+   "jarak_m": 46.9,
+   "sf": 12,
+   "paket": 99,
+   "pdr": 0.9697,
+   "rssi": -115.0,
+   "rssi_sd": 2.22,
+   "snr": -4.0,
+   "snr_sd": 5.05
+  },
+  {
+   "jarak_m": 47.5,
+   "sf": 7,
+   "paket": 106,
+   "pdr": 0.6887,
+   "rssi": -115.0,
+   "rssi_sd": 0.74,
+   "snr": -6.75,
+   "snr_sd": 2.27
+  },
+  {
+   "jarak_m": 47.5,
+   "sf": 8,
+   "paket": 108,
+   "pdr": 0.7963,
+   "rssi": -112.0,
+   "rssi_sd": 0.5,
+   "snr": -8.38,
+   "snr_sd": 3.01
+  },
+  {
+   "jarak_m": 47.5,
+   "sf": 9,
+   "paket": 105,
+   "pdr": 0.9905,
+   "rssi": -111.0,
+   "rssi_sd": 1.48,
+   "snr": -2.25,
+   "snr_sd": 4.26
+  },
+  {
+   "jarak_m": 47.5,
+   "sf": 10,
+   "paket": 103,
+   "pdr": 0.9515,
+   "rssi": -112.0,
+   "rssi_sd": 1.48,
+   "snr": -7.25,
+   "snr_sd": 5.93
+  },
+  {
+   "jarak_m": 47.5,
+   "sf": 11,
+   "paket": 103,
+   "pdr": 0.8932,
+   "rssi": -115.0,
+   "rssi_sd": 1.48,
+   "snr": -2.62,
+   "snr_sd": 4.36
+  },
+  {
+   "jarak_m": 47.5,
+   "sf": 12,
+   "paket": 103,
+   "pdr": 1.0,
+   "rssi": -103.0,
+   "rssi_sd": 2.97,
+   "snr": 6.75,
+   "snr_sd": 1.11
+  },
+  {
+   "jarak_m": 52.8,
+   "sf": 7,
+   "paket": 95,
+   "pdr": 0.9895,
+   "rssi": -97.0,
+   "rssi_sd": 3.34,
+   "snr": 8.75,
+   "snr_sd": 1.3
+  },
+  {
+   "jarak_m": 52.8,
+   "sf": 8,
+   "paket": 109,
+   "pdr": 0.9817,
+   "rssi": -97.0,
+   "rssi_sd": 2.97,
+   "snr": 9.25,
+   "snr_sd": 1.67
+  },
+  {
+   "jarak_m": 52.8,
+   "sf": 9,
+   "paket": 95,
+   "pdr": 0.9895,
+   "rssi": -97.0,
+   "rssi_sd": 1.85,
+   "snr": 8.75,
+   "snr_sd": 0.74
+  },
+  {
+   "jarak_m": 52.8,
+   "sf": 10,
+   "paket": 103,
+   "pdr": 1.0,
+   "rssi": -97.0,
+   "rssi_sd": 7.41,
+   "snr": 8.25,
+   "snr_sd": 5.93
+  },
+  {
+   "jarak_m": 52.8,
+   "sf": 11,
+   "paket": 62,
+   "pdr": 0.9839,
+   "rssi": -97.0,
+   "rssi_sd": 9.27,
+   "snr": 5.75,
+   "snr_sd": 1.3
+  },
+  {
+   "jarak_m": 52.8,
+   "sf": 12,
+   "paket": 109,
+   "pdr": 1.0,
+   "rssi": -92.0,
+   "rssi_sd": 1.48,
+   "snr": 9.5,
+   "snr_sd": 0.74
+  },
+  {
+   "jarak_m": 55.0,
+   "sf": 7,
+   "paket": 109,
+   "pdr": 1.0,
+   "rssi": -92.0,
+   "rssi_sd": 5.56,
+   "snr": 9.25,
+   "snr_sd": 0.93
+  },
+  {
+   "jarak_m": 55.0,
+   "sf": 8,
+   "paket": 106,
+   "pdr": 1.0,
+   "rssi": -91.5,
+   "rssi_sd": 4.63,
+   "snr": 11.0,
+   "snr_sd": 1.11
+  },
+  {
+   "jarak_m": 55.0,
+   "sf": 9,
+   "paket": 106,
+   "pdr": 0.9906,
+   "rssi": -93.0,
+   "rssi_sd": 4.45,
+   "snr": 11.25,
+   "snr_sd": 1.85
+  },
+  {
+   "jarak_m": 55.0,
+   "sf": 10,
+   "paket": 88,
+   "pdr": 0.9886,
+   "rssi": -105.0,
+   "rssi_sd": 2.22,
+   "snr": 8.0,
+   "snr_sd": 2.97
+  },
+  {
+   "jarak_m": 55.0,
+   "sf": 11,
+   "paket": 106,
+   "pdr": 0.434,
+   "rssi": -101.0,
+   "rssi_sd": 5.93,
+   "snr": 4.5,
+   "snr_sd": 1.95
+  },
+  {
+   "jarak_m": 55.0,
+   "sf": 12,
+   "paket": 98,
+   "pdr": 0.9796,
+   "rssi": -112.0,
+   "rssi_sd": 1.48,
+   "snr": 0.88,
+   "snr_sd": 3.47
+  },
+  {
+   "jarak_m": 63.1,
+   "sf": 7,
+   "paket": 87,
+   "pdr": 0.954,
+   "rssi": -104.0,
+   "rssi_sd": 4.45,
+   "snr": 4.0,
+   "snr_sd": 3.89
+  },
+  {
+   "jarak_m": 63.1,
+   "sf": 8,
+   "paket": 120,
+   "pdr": 1.0,
+   "rssi": -96.0,
+   "rssi_sd": 2.22,
+   "snr": 11.0,
+   "snr_sd": 0.74
+  },
+  {
+   "jarak_m": 63.1,
+   "sf": 9,
+   "paket": 102,
+   "pdr": 1.0,
+   "rssi": -108.0,
+   "rssi_sd": 1.48,
+   "snr": 2.25,
+   "snr_sd": 3.52
+  },
+  {
+   "jarak_m": 63.1,
+   "sf": 10,
+   "paket": 97,
+   "pdr": 0.9897,
+   "rssi": -108.0,
+   "rssi_sd": 1.48,
+   "snr": 4.25,
+   "snr_sd": 1.11
+  },
+  {
+   "jarak_m": 63.1,
+   "sf": 11,
+   "paket": 170,
+   "pdr": 0.3471,
+   "rssi": -96.0,
+   "rssi_sd": 2.22,
+   "snr": 5.75,
+   "snr_sd": 0.74
+  },
+  {
+   "jarak_m": 63.1,
+   "sf": 12,
+   "paket": 101,
+   "pdr": 1.0,
+   "rssi": -109.5,
+   "rssi_sd": 0.74,
+   "snr": 1.5,
+   "snr_sd": 1.67
+  },
+  {
+   "jarak_m": 65.8,
+   "sf": 7,
+   "paket": 109,
+   "pdr": 0.9908,
+   "rssi": -107.0,
+   "rssi_sd": 4.45,
+   "snr": 4.25,
+   "snr_sd": 2.55
+  },
+  {
+   "jarak_m": 65.8,
+   "sf": 8,
+   "paket": 100,
+   "pdr": 1.0,
+   "rssi": -103.0,
+   "rssi_sd": 1.3,
+   "snr": 8.25,
+   "snr_sd": 0.74
+  },
+  {
+   "jarak_m": 65.8,
+   "sf": 9,
+   "paket": 99,
+   "pdr": 1.0,
+   "rssi": -104.0,
+   "rssi_sd": 1.48,
+   "snr": 9.25,
+   "snr_sd": 0.83
+  },
+  {
+   "jarak_m": 65.8,
+   "sf": 10,
+   "paket": 99,
+   "pdr": 0.9596,
+   "rssi": -112.0,
+   "rssi_sd": 2.22,
+   "snr": -3.12,
+   "snr_sd": 5.65
+  },
+  {
+   "jarak_m": 65.8,
+   "sf": 11,
+   "paket": 102,
+   "pdr": 0.8235,
+   "rssi": -113.0,
+   "rssi_sd": 1.48,
+   "snr": -6.88,
+   "snr_sd": 3.47
+  },
+  {
+   "jarak_m": 65.8,
+   "sf": 12,
+   "paket": 100,
+   "pdr": 1.0,
+   "rssi": -103.5,
+   "rssi_sd": 0.74,
+   "snr": 7.0,
+   "snr_sd": 0.56
+  },
+  {
+   "jarak_m": 66.5,
+   "sf": 7,
+   "paket": 100,
+   "pdr": 1.0,
+   "rssi": -100.0,
+   "rssi_sd": 2.97,
+   "snr": 7.75,
+   "snr_sd": 1.44
+  },
+  {
+   "jarak_m": 66.5,
+   "sf": 8,
+   "paket": 103,
+   "pdr": 1.0,
+   "rssi": -95.0,
+   "rssi_sd": 1.48,
+   "snr": 11.0,
+   "snr_sd": 0.93
+  },
+  {
+   "jarak_m": 66.5,
+   "sf": 9,
+   "paket": 90,
+   "pdr": 1.0,
+   "rssi": -90.5,
+   "rssi_sd": 7.41,
+   "snr": 12.0,
+   "snr_sd": 2.04
+  },
+  {
+   "jarak_m": 66.5,
+   "sf": 10,
+   "paket": 97,
+   "pdr": 1.0,
+   "rssi": -99.0,
+   "rssi_sd": 2.97,
+   "snr": 10.0,
+   "snr_sd": 2.41
+  },
+  {
+   "jarak_m": 66.5,
+   "sf": 11,
+   "paket": 109,
+   "pdr": 1.0,
+   "rssi": -94.0,
+   "rssi_sd": 4.45,
+   "snr": 7.75,
+   "snr_sd": 1.3
+  },
+  {
+   "jarak_m": 66.5,
+   "sf": 12,
+   "paket": 110,
+   "pdr": 1.0,
+   "rssi": -92.5,
+   "rssi_sd": 3.71,
+   "snr": 9.25,
+   "snr_sd": 0.93
+  },
+  {
+   "jarak_m": 69.7,
+   "sf": 7,
+   "paket": 96,
+   "pdr": 0.9792,
+   "rssi": -102.0,
+   "rssi_sd": 5.19,
+   "snr": 8.25,
+   "snr_sd": 1.85
+  },
+  {
+   "jarak_m": 69.7,
+   "sf": 8,
+   "paket": 117,
+   "pdr": 0.9915,
+   "rssi": -98.0,
+   "rssi_sd": 2.97,
+   "snr": 10.75,
+   "snr_sd": 0.74
+  },
+  {
+   "jarak_m": 69.7,
+   "sf": 9,
+   "paket": 95,
+   "pdr": 0.9895,
+   "rssi": -99.0,
+   "rssi_sd": 3.71,
+   "snr": 9.75,
+   "snr_sd": 1.9
+  },
+  {
+   "jarak_m": 69.7,
+   "sf": 10,
+   "paket": 108,
+   "pdr": 1.0,
+   "rssi": -102.0,
+   "rssi_sd": 2.97,
+   "snr": 9.25,
+   "snr_sd": 1.48
+  },
+  {
+   "jarak_m": 69.7,
+   "sf": 11,
+   "paket": 76,
+   "pdr": 0.9474,
+   "rssi": -101.0,
+   "rssi_sd": 5.19,
+   "snr": 7.5,
+   "snr_sd": 1.11
+  },
+  {
+   "jarak_m": 69.7,
+   "sf": 12,
+   "paket": 92,
+   "pdr": 1.0,
+   "rssi": -101.0,
+   "rssi_sd": 3.71,
+   "snr": 8.0,
+   "snr_sd": 1.11
+  },
+  {
+   "jarak_m": 77.0,
+   "sf": 8,
+   "paket": 108,
+   "pdr": 1.0,
+   "rssi": -109.0,
+   "rssi_sd": 4.45,
+   "snr": 5.25,
+   "snr_sd": 4.68
+  },
+  {
+   "jarak_m": 77.0,
+   "sf": 9,
+   "paket": 98,
+   "pdr": 0.9898,
+   "rssi": -109.0,
+   "rssi_sd": 2.59,
+   "snr": 6.75,
+   "snr_sd": 1.95
+  },
+  {
+   "jarak_m": 77.0,
+   "sf": 10,
+   "paket": 101,
+   "pdr": 0.9901,
+   "rssi": -109.0,
+   "rssi_sd": 3.52,
+   "snr": 4.38,
+   "snr_sd": 3.34
+  },
+  {
+   "jarak_m": 77.0,
+   "sf": 11,
+   "paket": 127,
+   "pdr": 0.9606,
+   "rssi": -106.0,
+   "rssi_sd": 2.59,
+   "snr": 6.5,
+   "snr_sd": 1.67
+  },
+  {
+   "jarak_m": 77.0,
+   "sf": 12,
+   "paket": 123,
+   "pdr": 1.0,
+   "rssi": -109.0,
+   "rssi_sd": 2.22,
+   "snr": 6.0,
+   "snr_sd": 1.85
+  },
+  {
+   "jarak_m": 77.5,
+   "sf": 7,
+   "paket": 89,
+   "pdr": 0.8764,
+   "rssi": -109.0,
+   "rssi_sd": 2.22,
+   "snr": 0.0,
+   "snr_sd": 3.61
+  },
+  {
+   "jarak_m": 77.5,
+   "sf": 8,
+   "paket": 92,
+   "pdr": 0.9022,
+   "rssi": -113.0,
+   "rssi_sd": 2.22,
+   "snr": -4.0,
+   "snr_sd": 5.74
+  },
+  {
+   "jarak_m": 77.5,
+   "sf": 9,
+   "paket": 91,
+   "pdr": 0.8571,
+   "rssi": -113.0,
+   "rssi_sd": 0.93,
+   "snr": -4.75,
+   "snr_sd": 4.59
+  },
+  {
+   "jarak_m": 77.5,
+   "sf": 10,
+   "paket": 91,
+   "pdr": 0.967,
+   "rssi": -106.0,
+   "rssi_sd": 2.22,
+   "snr": 2.5,
+   "snr_sd": 3.89
+  },
+  {
+   "jarak_m": 77.5,
+   "sf": 11,
+   "paket": 99,
+   "pdr": 0.9596,
+   "rssi": -110.0,
+   "rssi_sd": 3.71,
+   "snr": 2.75,
+   "snr_sd": 3.34
+  },
+  {
+   "jarak_m": 77.5,
+   "sf": 12,
+   "paket": 93,
+   "pdr": 0.8602,
+   "rssi": -114.0,
+   "rssi_sd": 2.22,
+   "snr": -4.5,
+   "snr_sd": 7.78
+  },
+  {
+   "jarak_m": 85.8,
+   "sf": 7,
+   "paket": 105,
+   "pdr": 0.9524,
+   "rssi": -109.0,
+   "rssi_sd": 5.19,
+   "snr": 6.88,
+   "snr_sd": 3.47
+  },
+  {
+   "jarak_m": 85.8,
+   "sf": 8,
+   "paket": 101,
+   "pdr": 0.6238,
+   "rssi": -115.0,
+   "rssi_sd": 0.74,
+   "snr": -5.5,
+   "snr_sd": 4.63
+  },
+  {
+   "jarak_m": 85.8,
+   "sf": 9,
+   "paket": 102,
+   "pdr": 0.9706,
+   "rssi": -112.0,
+   "rssi_sd": 1.48,
+   "snr": 1.5,
+   "snr_sd": 3.98
+  },
+  {
+   "jarak_m": 85.8,
+   "sf": 10,
+   "paket": 102,
+   "pdr": 0.9608,
+   "rssi": -113.0,
+   "rssi_sd": 1.48,
+   "snr": -2.5,
+   "snr_sd": 4.4
+  },
+  {
+   "jarak_m": 85.8,
+   "sf": 11,
+   "paket": 101,
+   "pdr": 0.9505,
+   "rssi": -115.0,
+   "rssi_sd": 2.22,
+   "snr": -2.5,
+   "snr_sd": 6.86
+  },
+  {
+   "jarak_m": 85.8,
+   "sf": 12,
+   "paket": 104,
+   "pdr": 0.9904,
+   "rssi": -113.0,
+   "rssi_sd": 2.22,
+   "snr": 1.0,
+   "snr_sd": 5.0
+  },
+  {
+   "jarak_m": 92.3,
+   "sf": 7,
+   "paket": 101,
+   "pdr": 0.6139,
+   "rssi": -111.0,
+   "rssi_sd": 2.97,
+   "snr": 0.5,
+   "snr_sd": 6.12
+  },
+  {
+   "jarak_m": 92.3,
+   "sf": 8,
+   "paket": 89,
+   "pdr": 0.8539,
+   "rssi": -117.0,
+   "rssi_sd": 2.22,
+   "snr": -1.62,
+   "snr_sd": 4.91
+  },
+  {
+   "jarak_m": 92.3,
+   "sf": 9,
+   "paket": 89,
+   "pdr": 0.9438,
+   "rssi": -114.0,
+   "rssi_sd": 2.22,
+   "snr": 2.5,
+   "snr_sd": 5.28
+  },
+  {
+   "jarak_m": 92.3,
+   "sf": 10,
+   "paket": 98,
+   "pdr": 0.6939,
+   "rssi": -117.0,
+   "rssi_sd": 0.5,
+   "snr": -13.0,
+   "snr_sd": 1.85
+  },
+  {
+   "jarak_m": 92.3,
+   "sf": 11,
+   "paket": 96,
+   "pdr": 0.875,
+   "rssi": -114.5,
+   "rssi_sd": 4.45,
+   "snr": 1.5,
+   "snr_sd": 5.47
+  },
+  {
+   "jarak_m": 92.3,
+   "sf": 12,
+   "paket": 97,
+   "pdr": 0.8557,
+   "rssi": -114.0,
+   "rssi_sd": 0.5,
+   "snr": -12.62,
+   "snr_sd": 4.86
+  },
+  {
+   "jarak_m": 115.3,
+   "sf": 7,
+   "paket": 103,
+   "pdr": 0.7864,
+   "rssi": -111.0,
+   "rssi_sd": 0.74,
+   "snr": -3.25,
+   "snr_sd": 2.36
+  },
+  {
+   "jarak_m": 115.3,
+   "sf": 8,
+   "paket": 108,
+   "pdr": 0.3981,
+   "rssi": -113.0,
+   "rssi_sd": 1.85,
+   "snr": -7.5,
+   "snr_sd": 3.43
+  },
+  {
+   "jarak_m": 115.3,
+   "sf": 9,
+   "paket": 118,
+   "pdr": 0.5424,
+   "rssi": -113.0,
+   "rssi_sd": 1.48,
+   "snr": -10.0,
+   "snr_sd": 5.14
+  },
+  {
+   "jarak_m": 115.3,
+   "sf": 10,
+   "paket": 107,
+   "pdr": 0.729,
+   "rssi": -114.0,
+   "rssi_sd": 1.48,
+   "snr": -11.5,
+   "snr_sd": 3.8
+  },
+  {
+   "jarak_m": 115.3,
+   "sf": 11,
+   "paket": 108,
+   "pdr": 0.7593,
+   "rssi": -115.0,
+   "rssi_sd": 1.48,
+   "snr": -6.5,
+   "snr_sd": 5.47
+  },
+  {
+   "jarak_m": 115.3,
+   "sf": 12,
+   "paket": 104,
+   "pdr": 0.9519,
+   "rssi": -114.0,
+   "rssi_sd": 0.5,
+   "snr": -9.5,
+   "snr_sd": 4.86
+  },
+  {
+   "jarak_m": 177.8,
+   "sf": 7,
+   "paket": 115,
+   "pdr": 0.2696,
+   "rssi": -110.0,
+   "rssi_sd": 6.67,
+   "snr": 3.25,
+   "snr_sd": 7.04
+  },
+  {
+   "jarak_m": 177.8,
+   "sf": 8,
+   "paket": 130,
+   "pdr": 0.1846,
+   "rssi": -106.5,
+   "rssi_sd": 8.15,
+   "snr": 5.12,
+   "snr_sd": 9.41
+  },
+  {
+   "jarak_m": 177.8,
+   "sf": 9,
+   "paket": 116,
+   "pdr": 0.2414,
+   "rssi": -110.5,
+   "rssi_sd": 6.86,
+   "snr": -3.0,
+   "snr_sd": 9.78
+  },
+  {
+   "jarak_m": 177.8,
+   "sf": 10,
+   "paket": 118,
+   "pdr": 0.2712,
+   "rssi": -112.5,
+   "rssi_sd": 4.45,
+   "snr": -2.12,
+   "snr_sd": 9.59
+  },
+  {
+   "jarak_m": 177.8,
+   "sf": 11,
+   "paket": 115,
+   "pdr": 0.3217,
+   "rssi": -114.0,
+   "rssi_sd": 2.78,
+   "snr": -4.12,
+   "snr_sd": 11.4
+  },
+  {
+   "jarak_m": 177.8,
+   "sf": 12,
+   "paket": 114,
+   "pdr": 0.2368,
+   "rssi": -113.0,
+   "rssi_sd": 4.08,
+   "snr": -2.0,
+   "snr_sd": 9.36
+  },
+  {
+   "jarak_m": 210.1,
+   "sf": 7,
+   "paket": 118,
+   "pdr": 0.2797,
+   "rssi": -114.0,
+   "rssi_sd": 4.45,
+   "snr": -0.5,
+   "snr_sd": 6.21
+  },
+  {
+   "jarak_m": 210.1,
+   "sf": 8,
+   "paket": 112,
+   "pdr": 0.3125,
+   "rssi": -109.0,
+   "rssi_sd": 2.97,
+   "snr": 0.25,
+   "snr_sd": 6.3
+  },
+  {
+   "jarak_m": 210.1,
+   "sf": 9,
+   "paket": 102,
+   "pdr": 0.5098,
+   "rssi": -111.0,
+   "rssi_sd": 3.71,
+   "snr": -3.75,
+   "snr_sd": 9.45
+  },
+  {
+   "jarak_m": 210.1,
+   "sf": 10,
+   "paket": 93,
+   "pdr": 0.9677,
+   "rssi": -113.0,
+   "rssi_sd": 2.22,
+   "snr": -2.0,
+   "snr_sd": 5.84
+  },
+  {
+   "jarak_m": 210.1,
+   "sf": 11,
+   "paket": 115,
+   "pdr": 0.9043,
+   "rssi": -113.0,
+   "rssi_sd": 2.97,
+   "snr": -2.0,
+   "snr_sd": 6.21
+  },
+  {
+   "jarak_m": 210.1,
+   "sf": 12,
+   "paket": 92,
+   "pdr": 0.9565,
+   "rssi": -113.0,
+   "rssi_sd": 0.74,
+   "snr": -3.25,
+   "snr_sd": 3.71
+  },
+  {
+   "jarak_m": 231.1,
+   "sf": 7,
+   "paket": 114,
+   "pdr": 0.3509,
+   "rssi": -114.0,
+   "rssi_sd": 6.49,
+   "snr": -1.88,
+   "snr_sd": 8.52
+  },
+  {
+   "jarak_m": 231.1,
+   "sf": 8,
+   "paket": 157,
+   "pdr": 0.535,
+   "rssi": -114.0,
+   "rssi_sd": 3.98,
+   "snr": -3.56,
+   "snr_sd": 9.54
+  },
+  {
+   "jarak_m": 231.1,
+   "sf": 10,
+   "paket": 108,
+   "pdr": 0.463,
+   "rssi": -114.0,
+   "rssi_sd": 2.04,
+   "snr": -4.88,
+   "snr_sd": 10.75
+  },
+  {
+   "jarak_m": 231.1,
+   "sf": 11,
+   "paket": 120,
+   "pdr": 0.425,
+   "rssi": -113.0,
+   "rssi_sd": 5.93,
+   "snr": -2.25,
+   "snr_sd": 10.56
+  },
+  {
+   "jarak_m": 231.1,
+   "sf": 12,
+   "paket": 110,
+   "pdr": 0.8273,
+   "rssi": -114.0,
+   "rssi_sd": 0.74,
+   "snr": -13.5,
+   "snr_sd": 7.41
+  },
+  {
+   "jarak_m": 270.7,
+   "sf": 7,
+   "paket": 121,
+   "pdr": 0.5455,
+   "rssi": -115.0,
+   "rssi_sd": 2.97,
+   "snr": -2.75,
+   "snr_sd": 6.21
+  },
+  {
+   "jarak_m": 270.7,
+   "sf": 8,
+   "paket": 143,
+   "pdr": 0.1888,
+   "rssi": -107.0,
+   "rssi_sd": 6.67,
+   "snr": 2.5,
+   "snr_sd": 9.45
+  },
+  {
+   "jarak_m": 270.7,
+   "sf": 9,
+   "paket": 137,
+   "pdr": 0.219,
+   "rssi": -107.0,
+   "rssi_sd": 6.49,
+   "snr": 2.62,
+   "snr_sd": 11.4
+  },
+  {
+   "jarak_m": 270.7,
+   "sf": 10,
+   "paket": 128,
+   "pdr": 0.2578,
+   "rssi": -107.0,
+   "rssi_sd": 8.52,
+   "snr": 6.25,
+   "snr_sd": 9.27
+  },
+  {
+   "jarak_m": 270.7,
+   "sf": 11,
+   "paket": 105,
+   "pdr": 0.8,
+   "rssi": -118.0,
+   "rssi_sd": 2.22,
+   "snr": -12.0,
+   "snr_sd": 8.15
+  },
+  {
+   "jarak_m": 270.7,
+   "sf": 12,
+   "paket": 134,
+   "pdr": 0.306,
+   "rssi": -114.0,
+   "rssi_sd": 7.41,
+   "snr": -0.25,
+   "snr_sd": 9.45
+  },
+  {
+   "jarak_m": 288.0,
+   "sf": 7,
+   "paket": 138,
+   "pdr": 0.2826,
+   "rssi": -107.0,
+   "rssi_sd": 9.27,
+   "snr": 3.5,
+   "snr_sd": 8.25
+  },
+  {
+   "jarak_m": 288.0,
+   "sf": 8,
+   "paket": 149,
+   "pdr": 0.2819,
+   "rssi": -109.0,
+   "rssi_sd": 5.19,
+   "snr": -1.0,
+   "snr_sd": 9.54
+  },
+  {
+   "jarak_m": 288.0,
+   "sf": 9,
+   "paket": 150,
+   "pdr": 0.2933,
+   "rssi": -109.0,
+   "rssi_sd": 5.19,
+   "snr": -3.62,
+   "snr_sd": 9.54
+  },
+  {
+   "jarak_m": 288.0,
+   "sf": 10,
+   "paket": 129,
+   "pdr": 0.2558,
+   "rssi": -110.0,
+   "rssi_sd": 2.97,
+   "snr": -3.75,
+   "snr_sd": 11.12
+  },
+  {
+   "jarak_m": 288.0,
+   "sf": 11,
+   "paket": 131,
+   "pdr": 0.2366,
+   "rssi": -109.0,
+   "rssi_sd": 2.22,
+   "snr": -4.0,
+   "snr_sd": 7.41
+  },
+  {
+   "jarak_m": 288.0,
+   "sf": 12,
+   "paket": 128,
+   "pdr": 0.2969,
+   "rssi": -110.0,
+   "rssi_sd": 5.37,
+   "snr": -3.62,
+   "snr_sd": 11.91
+  }
+ ]
+}

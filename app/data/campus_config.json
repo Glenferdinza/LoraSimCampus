@@ -1,0 +1,60 @@
+{
+  "model": "kampus",
+  "simulasi": {
+    "jam_selesai": "09:00",
+    "sf_list": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  "radio": {
+    "rencana_kanal": "Drive test UNY (915 MHz)",
+    "kanal_mhz": [
+      915.0
+    ],
+    "tx_power_dbm": 17,
+    "payload_app_byte": 32,
+    "lorawan_overhead_byte": 0
+  },
+  "gateway": {
+    "snr_maks_db": 14.75
+  },
+  "nodes": [
+    {
+      "id": "Node 1",
+      "aktif": true,
+      "jarak_m": 30,
+      "sudut_deg": 45,
+      "interval_s": 5,
+      "rssi_ref": null
+    },
+    {
+      "id": "Node 2",
+      "aktif": false,
+      "jarak_m": 60,
+      "sudut_deg": 135,
+      "interval_s": 5,
+      "rssi_ref": null
+    },
+    {
+      "id": "Node 3",
+      "aktif": false,
+      "jarak_m": 100,
+      "sudut_deg": 225,
+      "interval_s": 5,
+      "rssi_ref": null
+    },
+    {
+      "id": "Node 4",
+      "aktif": false,
+      "jarak_m": 200,
+      "sudut_deg": 315,
+      "interval_s": 5,
+      "rssi_ref": null
+    }
+  ]
+}

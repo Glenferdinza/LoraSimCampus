@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>LoRa Campus Simulator</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="hp.css">
+</head>
+<body>
+<!-- Susunan mengacu pada pola yang dipakai aplikasi nyata:
+     angka utama lalu grafik, dengan navigasi bawah (Speechify)
+     https://mobbin.com/screens/85db90f3-d24c-4c10-8bd9-de8653b486c1
+     baris setelan yang menampilkan nilainya (Base)
+     https://mobbin.com/screens/3f573b95-4bbb-4978-957e-56178543e8e7
+     isian diubah di lembar bawah (Aave)
+     https://mobbin.com/screens/c72aa8d4-0534-41ce-8cd0-2a7fec27bfe2
+     tombol hitung menempel di bawah isian (Binance)
+     https://mobbin.com/screens/9911b43d-9bf4-43f6-94f2-56bad87de3e2 -->
+<header class="kop">
+  <button class="ikon" id="b-kembali" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1 id="judul">LoRa Campus Simulator</h1>
+  <button class="ikon tanya" id="b-panduan" aria-haspopup="dialog">?</button>
+</header>
+<main id="isi" tabindex="-1"></main>
+<div class="jalan" id="jalan" aria-live="polite"></div>
+<nav class="nav" id="nav"></nav>
+<dialog class="lembar" id="lembar" aria-labelledby="lembar-judul"></dialog>
+<dialog class="panduan" id="panduan" aria-labelledby="panduan-judul"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="tip" id="tip" aria-hidden="true"></div>
+<script>
+if (!window.structuredClone || ![].findLastIndex || !window.CompressionStream) {
+  document.getElementById("isi").innerHTML = "<p>Perbarui Android System WebView dan Chrome di Play Store, lalu buka lagi aplikasi ini.</p><p>Update Android System WebView and Chrome in the Play Store, then reopen this app.</p>";
+}
+</script>
+<script src="data.js"></script>
+<script src="mesin.js"></script>
+<script src="api.js"></script>
+<script src="i18n.js"></script>
+<script src="panduan.js"></script>
+<script src="charts.js"></script>
+<script src="inti.js"></script>
+<script src="hp.js"></script>
+</body>
+</html>

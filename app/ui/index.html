@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoRa Campus Simulator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Susunan mengacu pada pola yang dipakai aplikasi nyata:
+     panel parameter kiri + grafik dan tabel kanan (Mailchimp Custom reports)
+     https://mobbin.com/screens/93381acc-9021-4b6e-b496-28114f831f81
+     tab hasil + grafik berdampingan dengan tabel (Searchable)
+     https://mobbin.com/screens/67b0a484-9bc6-4e7b-bb04-5ef269facd6d -->
+<header class="bar">
+  <h1>LoRa Campus Simulator</h1>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <div class="bar-aksi">
+    <button class="btn" id="buka" data-t="openScenario"></button>
+    <button class="btn" id="simpan" data-t="saveScenario"></button>
+    <button class="btn tanya" id="b-panduan" aria-haspopup="dialog">?</button>
+    <div class="seg kecil" id="bahasa" role="group" aria-label="Bahasa / Language">
+      <button data-lang="id" lang="id" title="Bahasa Indonesia">ID</button>
+      <button data-lang="en" lang="en" title="English">EN</button>
+    </div>
+  </div>
+</header>
+<div class="badan">
+  <aside class="sisi">
+    <div class="form" id="form"></div>
+    <div class="jalan">
+      <div class="status" id="status" aria-live="polite"></div>
+      <div class="maju" id="maju"><i></i></div>
+      <div class="tombol" id="tombol"></div>
+    </div>
+  </aside>
+  <main id="isi" tabindex="-1"></main>
+</div>
+<dialog class="panduan" id="panduan" aria-labelledby="panduan-judul"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="tip" id="tip" aria-hidden="true"></div>
+<script src="i18n.js"></script>
+<script src="panduan.js"></script>
+<script src="charts.js"></script>
+<script src="inti.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
