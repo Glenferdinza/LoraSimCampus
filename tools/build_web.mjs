@@ -18,16 +18,16 @@ if (process.argv[2] === "--rilis") {
   process.exit();
 }
 
-const out = process.argv[2] || p("build/web"), kampus = json("app/data/campus_links.json"), rilis = json("web/rilis.json");
+const out = process.argv[2] || p("build/web"), kampus = json("app/data/campus_links.json"), rilis = json("web/rilis.json"), ukuran = json("web/gambar/ukuran.json");
 if (rilis.versi !== versi) throw new Error(`web/rilis.json masih versi ${rilis.versi}, aplikasi ${versi}. Jalankan: node tools/build_web.mjs --rilis`);
 const tulis = (f, s) => { mkdirSync(dirname(join(out, f)), { recursive: true }); writeFileSync(join(out, f), s); };
 rmSync(out, { recursive: true, force: true });
 
 const T = json("web/teks.json");
-tulis("index.html", halaman(T.id, { kampus, rilis, versi, akar: "" }));
-tulis("en/index.html", halaman(T.en, { kampus, rilis, versi, akar: "../" }));
+tulis("index.html", halaman(T.id, { kampus, rilis, versi, ukuran, akar: "" }));
+tulis("en/index.html", halaman(T.en, { kampus, rilis, versi, ukuran, akar: "../" }));
 for (const f of ["web.css", "ikon.svg"]) copyFileSync(p("web", f), join(out, f));
-cpSync(p("web/gambar"), join(out, "gambar"), { recursive: true });
+cpSync(p("web/gambar"), join(out, "gambar"), { recursive: true, filter: f => !f.endsWith(".json") });
 
 /* Simulator: tampilan dari app/ui atau android/www, mesin dan API dari android/www */
 const data = `const DATA = ${JSON.stringify({ versi, bawaan: json("app/data/default_config.json"), kampus: json("app/data/campus_config.json"), links: kampus })};\n`;

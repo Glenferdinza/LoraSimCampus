@@ -4,7 +4,12 @@
    https://mobbin.com/sites/sections/b99fe27f-0826-490b-8dee-8fb256bfc740
    https://mobbin.com/sites/sections/a0b7540c-22d4-479f-830b-eede4bd022b2
    syarat sistem di dekat tombol unduh (Airtable)
-   https://mobbin.com/sites/sections/ac0c0032-0b01-4bed-9f1b-c383a7bc2d3e */
+   https://mobbin.com/sites/sections/ac0c0032-0b01-4bed-9f1b-c383a7bc2d3e
+   panel warna berisi teks dan potongan layar aplikasi (Mixpanel, Framer)
+   https://mobbin.com/sites/sections/ec0cf58f-84d6-4167-b5dc-c827f157dd32
+   https://mobbin.com/sites/sections/46fa7378-898e-48df-9d50-99ae1373459e
+   satu layar HP besar di pembuka (Superpower)
+   https://mobbin.com/sites/sections/a66c7229-39c5-4f24-b34c-c09db551575d */
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const REPO = "https://github.com/Glenferdinza/LoraSimCampus";
 
@@ -16,9 +21,10 @@ function grafik(links, sf, T, angka) {
   return `<figure><figcaption>SF${sf}</figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${T.judulGrafik}, SF${sf}"><text x="0" y="12">${T.sumbuY}</text>${garis}${tik}<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">${T.sumbuX}</text>${titik}</svg></figure>`;
 }
 
-export function halaman(T, { kampus, rilis, versi, akar }) {
+export function halaman(T, { kampus, rilis, versi, akar, ukuran }) {
   const lokal = T.lang === "id" ? "id-ID" : "en-US", angka = (v, d = 1) => v.toLocaleString(lokal, { maximumFractionDigits: d });
   const unduh = f => `${REPO}/releases/download/v${versi}/${f.nama}`, mb = f => `${angka(f.byte / 1e6)} MB`, sim = `${akar}simulator/?lang=${T.lang}`;
+  const gambar = (k, alt, kelas = "", tunda = true) => { const f = `${k}_${T.lang}.webp`, [w, t] = ukuran[f]; return `<img${kelas && ` class="${kelas}"`} src="${akar}gambar/${f}" width="${w}" height="${t}" alt="${esc(alt)}"${tunda ? ' loading="lazy"' : ""}>`; };
   const langkah = a => `<ol>${a.map(s => `<li>${esc(s)}</li>`).join("")}</ol>`;
   const baris = (nama, info, url, tombol, f) => `<li><h3>${nama}</h3><p>${info}</p><div class="ambil"><a class="btn${f ? "" : " utama"}" href="${url}">${tombol}</a>${f ? `<small>${T.versi} ${versi}, ${mb(f)}</small>` : ""}</div></li>`;
   const batang = (nama, v) => `<div class="batang"><span>${nama}</span><i style="width:${v / 20 * 100}%"></i><b>${angka(v)}</b></div>`;
@@ -46,8 +52,9 @@ export function halaman(T, { kampus, rilis, versi, akar }) {
     <div class="tombol"><a class="btn putih" href="${sim}">${T.buka}</a><a class="btn garis" href="#unduh">${T.unduh}</a></div>
   </div>
   <div class="lebar layar">
-    <img class="desktop" src="${akar}gambar/desktop_${T.lang}.webp" width="1280" height="800" alt="${T.altDesktop}">
-    <img class="hp" src="${akar}gambar/hp_${T.lang}.webp" width="360" height="720" alt="${T.altHp}">
+    ${gambar("desktop", T.altDesktop, "desktop", false)}
+    ${gambar("hp", T.altHp, "hp", false)}
+    ${gambar("hasil", T.altHpHasil, "besar", false)}
   </div>
 </header>
 <main>
@@ -69,6 +76,12 @@ export function halaman(T, { kampus, rilis, versi, akar }) {
     </details>
   </div>
 </section>
+<section class="lebar" id="fitur">
+  <h2>${T.judulKeluar}</h2>
+  <div class="panel">${T.panel.map(([k, a, b, alt]) => `<article class="p-${k}"><div><h3>${a}</h3><p>${b}</p></div>${gambar(k, alt)}</article>`).join("")}</div>
+  <p class="ket">${T.ketPanel}</p>
+  <dl class="keluar">${T.keluar.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>
+</section>
 <section class="pita" id="model"><div class="lebar">
   <h2>${T.judulModel}</h2>
   <div class="dua"><div><h3>${T.teori}</h3><p>${T.teoriInfo}</p></div><div><h3>${T.kampus}</h3><p>${T.kampusInfo}</p></div></div>
@@ -79,12 +92,12 @@ export function halaman(T, { kampus, rilis, versi, akar }) {
   <div class="galat">${batang(T.kampus, kampus.mae_pdr_lolo)}${batang(T.teori, kampus.mae_pdr_teori)}</div>
   <p class="ket">${T.ketGalat}</p>
 </div></section>
-<section class="lebar"><h2>${T.judulKeluar}</h2><dl class="keluar">${T.keluar.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl></section>
-<section class="lebar" id="uji"><h2>${T.judulUji}</h2>
+<section class="biru" id="uji"><div class="lebar"><h2>${T.judulUji}</h2>
   <div class="dua uji">${T.uji.map(([a, b]) => `<p><strong>${a}</strong>${b}</p>`).join("")}</div>
-  <p class="ket">${T.beda}</p></section>
-<section class="lebar" id="panduan"><h2>${T.judulPanduan}</h2><p class="sub">${T.panduanInfo}</p>
-  <div class="tombol"><a class="btn" href="${akar}simulator/panduan_${T.lang}.pdf">${T.panduanWin}</a><a class="btn" href="${akar}simulator/hp/panduan_${T.lang}.pdf">${T.panduanAnd}</a></div></section>
+  <p class="ket">${T.beda}</p></div></section>
+<section class="lebar panduan" id="panduan"><div><h2>${T.judulPanduan}</h2><p class="sub">${T.panduanInfo}</p>
+  <div class="tombol"><a class="btn" href="${akar}simulator/panduan_${T.lang}.pdf">${T.panduanWin}</a><a class="btn" href="${akar}simulator/hp/panduan_${T.lang}.pdf">${T.panduanAnd}</a></div></div>
+  <div class="lembaran">${gambar("panduan", T.altPanduan)}</div></section>
 </main>
 <footer><div class="lebar"><p>${T.kredit}</p><p><a href="${REPO}">${T.kode}</a></p></div></footer>
 </body>
