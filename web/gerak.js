@@ -34,11 +34,26 @@ function nodes(o) {
     const a = (-32 + 90 * k) * Math.PI / 180; return { d, s, x: px + Math.cos(a) * d * o.skala, y: py + Math.sin(a) * d * o.skala };
   });
 }
+/* Denah ilustrasi di bawah cincin, dalam meter dari gateway: gedung [x, y, lebar, tinggi], pohon [x, y, r], jalan */
+const GEDUNG = [[-34, -30, 20, 12], [18, 20, 14, 20], [-46, 14, 16, 22], [58, -62, 30, 16], [80, 18, 18, 38], [-20, 62, 40, 16], [-96, -44, 24, 34], [-112, 34, 36, 18], [16, -112, 44, 18], [-62, -108, 26, 26], [116, -26, 34, 18], [60, 92, 40, 22], [-86, 100, 24, 40], [128, 62, 22, 44], [-176, -20, 26, 44], [-150, -120, 40, 20], [92, -150, 28, 34], [-16, 148, 52, 20], [172, -86, 22, 40], [-168, 96, 34, 22], [78, 164, 34, 18], [-40, -190, 50, 18], [186, 20, 24, 34], [-110, 176, 40, 16]];
+const POHON = [[6, -39, 5], [-12, 34, 4], [-60, -14, 6], [46, 76, 6], [-52, 60, 5], [100, -84, 8], [-18, -78, 7], [-130, 6, 8], [112, 118, 9], [-120, -84, 8], [38, -152, 8], [30, 126, 7], [156, 6, 8], [-60, 152, 8], [-196, 50, 9], [148, -140, 9], [6, 202, 8], [204, 78, 8], [-90, -168, 9]];
+const JALAN = [[[-250, 0], [-70, -2], [0, 44], [250, 50]], [[-6, -250], [4, -60], [-70, 0], [-60, 250]], [[4, -60], [150, -112], [250, -110]]];
+const pudar = r => batas((R * 1.02 - r) / (R * .12) + .1);
+/* Bagian terluar ikut memudar bersama cincinnya, jadi denah tidak pernah keluar dari cincin */
+function denah(s) { const d = Math.min(250, Math.floor(R * 1.02 / s / 50) * 50); lapis(s, 0, d - 50, 1); lapis(s, d - 50, d, pudar(d * s)); }
+function lapis(s, dalam, luar, k) {
+  if (luar <= 0) return;
+  c.save(); c.globalAlpha = k; c.beginPath(); c.arc(px, py, luar * s, 0, 7); if (dalam) { c.moveTo(px + dalam * s, py); c.arc(px, py, dalam * s, 0, 7); } c.clip("evenodd"); c.translate(px, py); c.scale(s, s);
+  c.strokeStyle = tinta(.06); c.lineWidth = 7; c.lineJoin = "round"; for (const j of JALAN) { c.beginPath(); j.forEach(p => c.lineTo(...p)); c.stroke(); }
+  c.fillStyle = tinta(.09); c.strokeStyle = tinta(.2); c.lineWidth = 1 / s; for (const g of GEDUNG) { c.beginPath(); c.rect(...g); c.fill(); c.stroke(); }
+  c.fillStyle = "rgb(23 87 172 / .16)"; for (const [x, y, r] of POHON) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+  c.restore();
+}
 function gambar(o) {
-  c.clearRect(0, 0, W, H); c.lineCap = "round"; c.textAlign = "center"; c.textBaseline = "middle";
+  c.clearRect(0, 0, W, H); denah(o.skala); c.lineCap = "round"; c.textAlign = "center"; c.textBaseline = "middle";
   c.font = '500 13px "Schibsted Grotesk", sans-serif';
   for (let d = 50; d <= 250; d += 50) {
-    const r = d * o.skala, k = batas((R * 1.02 - r) / (R * .12) + .1); if (r > R * 1.02) break;
+    const r = d * o.skala, k = pudar(r); if (r > R * 1.02) break;
     c.strokeStyle = tinta(.2 * k); c.lineWidth = 1; c.beginPath(); c.arc(px, py, r, 0, 7); c.fillStyle = `rgb(23 87 172 / ${.05 * k})`; c.fill(); c.stroke();
     c.lineJoin = "round"; c.lineWidth = 5; c.strokeStyle = `rgb(255 255 255 / ${k})`; c.strokeText(d + " m", px, py + r); c.fillStyle = tinta(.72 * k); c.fillText(d + " m", px, py + r);
   }
@@ -103,6 +118,13 @@ function gulirLayar() {
   ponsel.style.transform = `translateY(${(.5 - batas((innerHeight - r.top) / (innerHeight + r.height))) * 220}px)`;
 }
 
+/* ---------- chirp mengalir dari node ke gateway ---------- */
+const sinyal = $("#sinyal"), isiGelombang = $(".gelombang .isi");
+function gulirSinyal() {
+  if (diam) return; const r = sinyal.getBoundingClientRect(), t = batas((innerHeight * .92 - r.top) / (innerHeight * .5));
+  isiGelombang.style.clipPath = `inset(-10% ${(1 - t) * 100}% -10% 0)`; sinyal.classList.toggle("sampai", t > .98);
+}
+
 /* ---------- titik pengukuran per SF ---------- */
 const data = $("#ukur"), titik = $$("#titik i"), label = $("#sf-besar"), pilih = $$("#pilih-sf button"), SF = [7, 8, 9, 10, 11, 12];
 let sfKini = 7;
@@ -128,7 +150,7 @@ function gulirMenu() {
 }
 
 let antre = 0;
-const gulir = () => { antre = 0; gulirCerita(); gulirLayar(); gulirData(); gulirMenu(); };
+const gulir = () => { antre = 0; gulirCerita(); gulirSinyal(); gulirLayar(); gulirData(); gulirMenu(); };
 const minta = () => { antre ||= requestAnimationFrame(gulir); };
 function ukur() {
   const r = Math.min(2, devicePixelRatio || 1); W = kanvas.clientWidth; H = kanvas.clientHeight; kanvas.width = W * r; kanvas.height = H * r; c.setTransform(r, 0, 0, r, 0, 0);

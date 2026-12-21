@@ -1,4 +1,8 @@
-"""Buat icon.ico (gateway dengan tiga node) dan version.txt. Hanya memakai pustaka bawaan."""
+"""Buat icon.ico (gelombang chirp LoRa) dan version.txt. Hanya memakai pustaka bawaan.
+
+Bentuknya sama dengan web/ikon.svg dan android/res/drawable/ikon_depan.xml.
+"""
+import bisect
 import math
 import os
 import struct
@@ -7,7 +11,31 @@ import zlib
 
 DIR = os.path.dirname(os.path.abspath(__file__))
 BIRU, PUTIH = (23, 87, 172), (255, 255, 255)
-NODE = [(50, 90, (244, 114, 48)), (170, 90, (0, 184, 148)), (270, 82, (242, 166, 0))]
+TEBAL = 19
+
+
+def gelombang():
+    """Titik-titik garis tengah: empat setengah gelombang yang makin rapat, dalam koordinat 0..256."""
+    x, s, out = 42, -1, []
+    for w in (62, 46, 36, 28):
+        X, Y = (x, x + .36 * w, x + .64 * w, x + w), (128, 128 + 70 * s, 128 + 70 * s, 128)
+        for i in range(1 if out else 0, 25):
+            t = i / 24
+            b = ((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3)
+            out.append((sum(p * q for p, q in zip(X, b)), sum(p * q for p, q in zip(Y, b))))
+        x, s = x + w, -s
+    return out
+
+
+def jarak(x, y, p, q):
+    """Jarak titik ke ruas garis p-q."""
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    t = min(1, max(0, ((x - p[0]) * dx + (y - p[1]) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(x - p[0] - t * dx, y - p[1] - t * dy)
+
+
+GARIS = gelombang()
+SUMBU_X = [p[0] for p in GARIS]
 
 
 def warna(x, y):
@@ -16,19 +44,10 @@ def warna(x, y):
     cx, cy = min(max(x, r), 256 - r), min(max(y, r), 256 - r)
     if math.hypot(x - cx, y - cy) > r:
         return None
-    for a, d, w in NODE:
-        nx, ny = 128 + d * math.cos(math.radians(a)), 128 - d * math.sin(math.radians(a))
-        j = math.hypot(x - nx, y - ny)
-        if j <= 24:
-            return w if j <= 17 else PUTIH
-    if abs(x - 128) <= 21 and abs(y - 128) <= 21:
-        return PUTIH
-    for a, d, _ in NODE:
-        ux, uy = math.cos(math.radians(a)), -math.sin(math.radians(a))
-        p = (x - 128) * ux + (y - 128) * uy
-        if 0 <= p <= d and abs((x - 128) * uy - (y - 128) * ux) <= 5:
-            return PUTIH
-    return BIRU
+    if not 50 < y < 206:
+        return BIRU
+    dekat = GARIS[max(0, bisect.bisect(SUMBU_X, x - 10) - 1):bisect.bisect(SUMBU_X, x + 10) + 1]
+    return PUTIH if any(jarak(x, y, p, q) <= TEBAL / 2 for p, q in zip(dekat, dekat[1:])) else BIRU
 
 
 def png(n, k=4):

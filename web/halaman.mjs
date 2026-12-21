@@ -5,6 +5,8 @@
    diagram garis tipis dengan satu warna aksen (Exa, metic.)
    https://mobbin.com/sites/sections/0f22b261-04a3-4810-96bd-42e4166926f7
    https://mobbin.com/sites/sections/0f340dd3-ec4c-4acb-a215-51c912ddafc8 */
+import { hasil, kampusMalam, sinyal } from "./ilustrasi.mjs";
+
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const REPO = "https://github.com/Glenferdinza/LoraSimCampus", SF = [7, 8, 9, 10, 11, 12];
 const LOGO_GITHUB = '<svg viewBox="0 0 16 16" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>';
@@ -68,6 +70,8 @@ export function halaman(T, { kampus, rilis, versi, akar, ukuran, cerita }) {
 </div></section>
 <p class="lebar ket sumber">${T.sumber}</p>
 
+<div class="lebar">${sinyal}</div>
+
 <section class="lebar layar" id="layar">
   <div class="pengantar"><h2>${T.judulLayar}</h2><p>${T.ketLayar}</p></div>
   <div class="bingkai">${gambar("desktop", T.altDesktop, "jendela")}${gambar("hasil", T.altHpHasil, "ponsel")}</div>
@@ -81,7 +85,7 @@ export function halaman(T, { kampus, rilis, versi, akar, ukuran, cerita }) {
     <article><h3>${T.sebab[0]}</h3><p>${T.sebab[1]}</p><p class="kunci"><span class="ok">${T.kunci[0]}</span><span class="tb">${T.kunci[1]}</span><span class="hl">${T.kunci[2]}</span></p>${nasib}<p class="ket">${T.sebab[2]}</p></article>
     <article><h3>${T.jumlah[0]}</h3><p>${T.jumlah[1]}</p><p class="sumbu">${T.sumbuY}</p>${grafikJumlah}<p class="ket">${T.jumlah[2]}</p></article>
   </div>
-  <dl class="keluar">${T.keluar.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>
+  <dl class="keluar">${T.keluar.map(([a, b], i) => `<div>${hasil[i]}<dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>
 </section>
 
 <section class="ukur" id="ukur"><div class="paku"><div class="lebar">
@@ -100,6 +104,7 @@ export function halaman(T, { kampus, rilis, versi, akar, ukuran, cerita }) {
   </div>
 </section>
 
+${kampusMalam}
 <section class="unduh" id="unduh"><div class="lebar">
   <h2>${T.judulUnduh}</h2>
   <ul class="perangkat">

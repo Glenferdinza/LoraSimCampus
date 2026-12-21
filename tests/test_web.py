@@ -134,7 +134,7 @@ def test_tanpa_javascript(browser, situs):
 
 def test_tiga_warna():
     """Situs hanya memakai putih, tinta, dan biru (tinta dan putih boleh ditipiskan)."""
-    for f in ("web.css", "gerak.js", "halaman.mjs"):
+    for f in ("web.css", "gerak.js", "halaman.mjs", "ilustrasi.mjs"):
         s = open(os.path.join(ROOT, "web", f), encoding="utf-8").read()
         assert {w.lower() for w in re.findall(r"#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b(?=[\s;\"'),])", s)} <= {"#fff", "#ffffff", "#14202e", "#1757ac"}, f
         assert set(re.findall(r"rgb\((\d+ \d+ \d+)", s)) <= {"255 255 255", "20 32 46", "23 87 172"}, f

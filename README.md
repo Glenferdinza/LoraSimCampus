@@ -49,7 +49,7 @@ node tools\build_web.mjs            # hasil di build/web
 node tools\build_web.mjs --rilis    # catat ukuran dan SHA256 dari dist/ setiap ada versi baru
 ```
 
-Untuk Vercel, impor repo ini dan biarkan semua pengaturan bawaannya. `vercel.json` sudah mengatur perintah build dan folder hasil. Tombol unduh mengarah ke GitHub Releases dengan tag `v1.0.0` (mengikuti nomor versi), jadi kedua file di `dist/` harus diunggah ke rilis itu tanpa mengganti namanya.
+Untuk Vercel, impor repo ini dan biarkan semua pengaturan bawaannya. `vercel.json` sudah mengatur perintah build dan folder hasil. Tombol unduh mengarah ke GitHub Releases dengan tag `v1.0.1` (mengikuti nomor versi), jadi kedua file di `dist/` harus diunggah ke rilis itu tanpa mengganti namanya.
 
 ## Buku panduan
 

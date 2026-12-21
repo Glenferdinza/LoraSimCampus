@@ -1,13 +1,13 @@
 {
-  "versi": "1.0.0",
+  "versi": "1.0.1",
   "exe": {
-    "nama": "LoRaCampusSimulator-Setup-1.0.0.exe",
-    "byte": 13200149,
-    "sha256": "405cb09f1553e3a06cc786dd73433f924f33c42b0b75eb2d15b7e178045a34fc"
+    "nama": "LoRaCampusSimulator-Setup-1.0.1.exe",
+    "byte": 13199467,
+    "sha256": "d90556cde75738e203848f4cbd1df0d2d1496c08363b4a74640f2915776f12b0"
   },
   "apk": {
-    "nama": "LoRaCampusSimulator-1.0.0.apk",
-    "byte": 1730283,
-    "sha256": "ae0447a482e8a85006db9de1441faf7a67e7e0a869a96d1804db51ef3f143524"
+    "nama": "LoRaCampusSimulator-1.0.1.apk",
+    "byte": 1832683,
+    "sha256": "c87cd25a410095821ec22da71bfc579d782412828f70f51cb8ad5c155ea2f3d3"
   }
 }

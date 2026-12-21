@@ -11,6 +11,11 @@ body { display: flex; flex-direction: column; overflow: hidden; }
 h1, h2, h3, p { margin: 0; }
 button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--biru); outline-offset: 2px; }
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--garis-kuat); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--biru); }
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: var(--garis-kuat) transparent; } }
 
 .bar { display: flex; align-items: center; gap: 24px; height: 56px; padding: 0 16px 0 20px; background: var(--muka); border-bottom: 1px solid var(--garis); flex: none; }
 .bar h1 { font-size: 16px; font-weight: 650; white-space: nowrap; }
