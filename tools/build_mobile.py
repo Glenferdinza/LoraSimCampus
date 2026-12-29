@@ -17,7 +17,7 @@ def data_js():
         with open(os.path.join(ROOT, "app", "data", nama), encoding="utf-8") as f:
             return json.load(f)
     isi = {"versi": VERSI, "bawaan": baca("default_config.json"), "kampus": baca("campus_config.json"),
-           "links": baca("campus_links.json")}
+           "links": baca("campus_links.json"), "medan": baca("medan.json")}
     return "const DATA = %s;\n" % json.dumps(isi, ensure_ascii=False, separators=(",", ":"))
 
 

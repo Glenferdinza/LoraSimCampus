@@ -4,9 +4,9 @@ Hanya menghitung peluang sinyal sampai. Tabrakan dan kirim ulang tidak ikut, itu
 Dengan shadowing 0, hasil mode Teori sama dengan pilihan SF di LoRaSim (experiment 3, BW 125).
 """
 import copy
-import math
 
 from . import campus, engine
+from .propagasi import peluang_sampai
 
 SEMUA_SF = range(7, 13)
 
@@ -23,9 +23,7 @@ class Penilai:
             return campus.pdr_harapan(d, sf)
         s = self.sim[sf]
         sisa = s.ptx + s.gain - s.path_loss_mean(d) - s.sensi
-        if s.sigma == 0:
-            return float(sisa >= 0)
-        return 0.5 * math.erfc(-sisa / (s.sigma * math.sqrt(2)))
+        return peluang_sampai(sisa, s.sigma)
 
     def pilih(self, d, target):
         calon = [(sf, self.pdr(d, sf)) for sf in SEMUA_SF]

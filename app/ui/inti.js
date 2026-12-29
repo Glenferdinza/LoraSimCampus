@@ -51,19 +51,34 @@ function toast(isi, aksi) {
 }
 
 /* ---------- panel parameter ---------- */
+const LABEL_ENERGI = { firmware: "energyFirmware", lorasim: "energyLorasim", manual: "energyManual" };
+const namaEnergi = c => c.energi.tabel_arus === "manual" ? t("energyManualShort", { v: angka(c.energi.v_supply), i: angka(c.energi.i_tx_ma) }) : t(c.energi.tabel_arus === "lorasim" ? "energyShortLorasim" : "energyFirmware");
+const energiManual = c => c.energi.tabel_arus === "manual";
+const RUMUS = ["weissberger", "itu_vegetasi", "hata_kota", "hata_suburban", "p1411_los", "p1411_perumahan", "p1411_gedung", "dua_sinar", "ruang_bebas", "log_distance"];
+const LABEL_RUMUS = Object.fromEntries(RUMUS.map(m => [m, "pl_" + m]));
+const logDistance = c => c.propagasi.model === "log_distance", pakaiTinggi = c => /^(hata|dua)/.test(c.propagasi.model);
+/* Medan tidak disimpan di skenario: namanya dikenali dari nilai rumusnya */
+const nilaiSama = (a, b) => a === b || (a != null && a !== "" && b != null && Number(String(a).replace(",", ".")) === Number(b));
+const namaMedan = c => st.meta.medan.find(({ id, ...v }) => Object.keys(v).every(k => nilaiSama(c.propagasi[k], v[k])))?.id || "sendiri";
+function pakaiMedan(id) { const { id: _, ...v } = st.meta.medan.find(m => m.id === id); Object.assign(st.cfg.propagasi, v); }
 const BAGIAN = [
-  ["secEnergy", [["energyTable", "energi.tabel_arus", { opsi: ["lorasim", "firmware"], label: { firmware: "energyFirmware", lorasim: "energyLorasim" }, lebar: true, ket: () => st.cfg.energi.tabel_arus === "lorasim" ? "energyHintLorasim" : "energyHintFirmware" }]]],
+  ["secEnergy", [["energyTable", "energi.tabel_arus", { opsi: ["lorasim", "firmware", "manual"], label: LABEL_ENERGI, lebar: true, gambar: true, ket: () => ({ lorasim: "energyHintLorasim", firmware: "energyHintFirmware", manual: "energyHintManual" })[st.cfg.energi.tabel_arus] }],
+    ["vSupply", "energi.v_supply", { bila: energiManual }], ["iTx", "energi.i_tx_ma", { bila: energiManual, ket: "iTxHint" }], ["iRx", "energi.i_rx_ma", { bila: energiManual, ket: "iRxHint" }]]],
   ["secTime", [["date", "tanggal"], ["start", "mulai"], ["end", "simulasi.jam_selesai", { type: "time" }], ["runs", "simulasi.jumlah_run", { ket: "runsHint" }], ["seed", "simulasi.seed_awal"]]],
   ["secLorawan", [["sf", "sf"], ["mode", "lorawan.mode", { opsi: ["unconfirmed", "confirmed"] }], ["channels", "radio.rencana_kanal", { opsi: "kanal", lebar: true }],
     ["maxTries", "lorawan.maks_percobaan_confirmed", { mati: () => st.cfg.lorawan.mode !== "confirmed" }], ["traffic", "trafik.model", { opsi: ["periodik", "eksponensial"], lebar: true }]]],
   ["secRadio", [["txPower", "radio.tx_power_dbm", { mati: kampus, ket: () => kampus() && "txLocked" }], ["payload", "radio.payload_app_byte"], ["overhead", "radio.lorawan_overhead_byte", { ket: "overheadHint" }], ["gain", "gain", { teori: true }]]],
-  ["secProp", [["gamma", "propagasi.gamma", { ket: "gammaHint", teori: true }], ["pl0", "propagasi.pl_d0_db", { ket: "pl0Hint", teori: true }], ["sigma", "propagasi.sigma_shadowing_db", { teori: true }]]],
+  ["secProp", [["medan", "medan", { lebar: true, ket: () => "medanHint_" + namaMedan(st.cfg), teori: true }],
+    ["rumus", "propagasi.model", { opsi: RUMUS, label: LABEL_RUMUS, lebar: true, gambar: true, ket: () => "plHint_" + st.cfg.propagasi.model, teori: true }],
+    ["koreksi", "propagasi.koreksi_db", { ket: "koreksiHint", bila: c => !logDistance(c), teori: true }],
+    ["hTx", "propagasi.h_tx_m", { bila: pakaiTinggi, teori: true }], ["hRx", "propagasi.h_rx_m", { bila: pakaiTinggi, teori: true }],
+    ["gamma", "propagasi.gamma", { ket: "gammaHint", bila: logDistance, teori: true }], ["pl0", "propagasi.pl_d0_db", { ket: "pl0Hint", bila: logDistance, teori: true }], ["sigma", "propagasi.sigma_shadowing_db", { teori: true }]]],
   ["secGateway", [["sens", "gateway.tabel_sensitivitas", { opsi: ["lorasim", "sx1276"], label: { lorasim: "sensLorasim", sx1276: "sensSx" }, lebar: true, teori: true }],
     ["capture", "gateway.ambang_capture_db", { ket: "captureHint" }], ["full", "simulasi.full_collision", { cek: true, ket: "fullHint" }], ["snrMax", "gateway.snr_maks_db"], ["rssiRef", "rssi_ref_default", { ket: "rssiRefHint" }]]],
 ];
 
 function kolom([label, path, o = {}]) {
-  if (o.teori && kampus()) return null;
+  if ((o.teori && kampus()) || (o.bila && !o.bila(st.cfg))) return null;
   const id = "f-" + label, mati = o.mati?.(), salah = st.galat?.param?.field === label;
   const ket = typeof o.ket === "function" ? o.ket() : o.ket;
   const dasar = { id, disabled: mati, "aria-invalid": salah && "true", "aria-describedby": (ket || salah) ? id + "-k" : null };
@@ -75,7 +90,7 @@ function kolom([label, path, o = {}]) {
         return h("button", { type: "button", "aria-pressed": String(ada), "aria-label": "SF" + n, onclick: () => { st.cfg.simulasi.sf_list = ada ? d.filter(x => x !== n) : [...d, n].sort((a, b) => a - b); st.galat = null; gambarForm("SF" + n); gambarJalan(); } }, n);
       })), st.galat?.kode === "pilih_sf" && h("div", { class: "galat" }, pesanGalat(st.galat)));
   }
-  const ubah = f => ev => { f(ev.target); if (st.galat) { st.galat = null; ev.target.removeAttribute("aria-invalid"); $(id + "-k")?.classList.remove("galat"); gambarJalan(); } };
+  const ubah = f => ev => { f(ev.target); if (st.galat) { st.galat = null; ev.target.removeAttribute("aria-invalid"); const k = $(id + "-k"); if (k) { k.className = "ket"; k.textContent = ket ? t(ket) : ""; } gambarJalan(); } };
   if (path === "tanggal" || path === "mulai") {
     const [a, b] = st.cfg.simulasi.waktu_mulai.split(" ");
     isi = h("input", { ...dasar, type: path === "tanggal" ? "date" : "time", oninput: ubah(e => {
@@ -87,9 +102,14 @@ function kolom([label, path, o = {}]) {
     const r = st.cfg.radio;
     isi = h("input", { ...dasar, type: "text", inputmode: "decimal", oninput: ubah(e => Object.assign(r, { gain_antena_tx_dbi: e.value, gain_antena_rx_dbi: 0, rugi_kabel_db: 0 })) });
     isi.value = typeof r.gain_antena_tx_dbi === "number" ? angka(r.gain_antena_tx_dbi + r.gain_antena_rx_dbi - r.rugi_kabel_db) : r.gain_antena_tx_dbi;
+  } else if (path === "medan") {
+    const kini = namaMedan(st.cfg), d = st.meta.medan.map(m => m.id);
+    isi = h("select", { ...dasar, onchange: ev => { pakaiMedan(ev.target.value); st.galat = null; gambarForm(id); gambarJalan(); } },
+      (kini === "sendiri" ? ["sendiri", ...d] : d).map(v => h("option", { value: v, disabled: v === "sendiri" }, t("medan_" + v))));
+    isi.value = kini;
   } else if (o.opsi) {
     const d = o.opsi === "kanal" ? st.meta.kanal : o.opsi;
-    isi = h("select", { ...dasar, onchange: ev => { pasang(path, ev.target.value); if (path === "lorawan.mode" || path === "energi.tabel_arus") gambarForm(id); } },
+    isi = h("select", { ...dasar, onchange: ev => { pasang(path, ev.target.value); if (path === "propagasi.model") { st.cfg.propagasi.koreksi_db = 0; } if (path === "lorawan.mode" || o.gambar) gambarForm(id); } },
       d.map(v => h("option", { value: v }, o.opsi === "kanal" ? namaKanal(v) : t(o.label?.[v] || v))));
     isi.value = ambil(path);
   } else if (o.cek) {
@@ -118,9 +138,9 @@ function gantiModel(v) {
 /* ---------- setelan sebagai teks, untuk perbandingan dan laporan ---------- */
 function setelan(c) {
   const nilai = p => p.split(".").reduce((o, k) => o?.[k], c), r = c.radio;
-  const out = BAGIAN.flatMap(([, isi]) => isi).filter(([, , o = {}]) => !(o.teori && c.model === "kampus")).map(([label, path, o = {}]) => {
+  const out = BAGIAN.flatMap(([, isi]) => isi).filter(([, , o = {}]) => !(o.teori && c.model === "kampus") && (!o.bila || o.bila(c))).map(([label, path, o = {}]) => {
     let v = path === "tanggal" ? c.simulasi.waktu_mulai.split(" ")[0] : path === "mulai" ? c.simulasi.waktu_mulai.slice(11, 16)
-      : path === "sf" ? c.simulasi.sf_list.join(", ") : path === "gain" ? r.gain_antena_tx_dbi + r.gain_antena_rx_dbi - r.rugi_kabel_db : nilai(path);
+      : path === "medan" ? t("medan_" + namaMedan(c)) : path === "sf" ? c.simulasi.sf_list.join(", ") : path === "gain" ? r.gain_antena_tx_dbi + r.gain_antena_rx_dbi - r.rugi_kabel_db : nilai(path);
     if (label === "pl0" && v == null) v = t("freeSpace");
     v = o.cek ? t(v ? "yes" : "no") : o.opsi === "kanal" ? namaKanal(v) : o.opsi ? t(o.label?.[v] || v) : typeof v === "number" ? angka(v) : v;
     return [t(label), v];
@@ -406,7 +426,7 @@ async function laporan() {
     rek?.ok && [h("h2", {}, t("recommend")), h("p", { class: "ket" }, `${t("target")}: ${angka(rek.data.target)}. ${t("recommendText")}${c.model === "kampus" ? " " + t("recommendCampus", { mae: angka(st.meta.kampus.mae, 1) }) : ""}`), isiRekom(rek.data)],
     h("h2", {}, t("charts")), c.simulasi.sf_list.map((x, i) => [h("h3", {}, "SF" + x), gambar(sweep ? grafikSweep(R, x) : grafikHasil(R, x, i === 0))]),
     h("h2", {}, t("settings")), h("div", { class: "setelan" }, tabel([{ judul: t("setting"), v: r => r[0], kiri: true }, { judul: t("value"), v: r => r[1], kiri: true }], setelan(c).filter(r => !(sweep && [t("mode"), t("nodes")].includes(r[0]))))),
-    h("h2", {}, t("tabMethod")), h("p", {}, t(c.model === "kampus" ? "reportCampus" : "reportTheory")), h("p", {}, TEKS[st.lang].method.find(x => x[0] === "c")[1]));
+    h("h2", {}, t("tabMethod")), h("p", {}, t(c.model === "kampus" ? "reportCampus" : "reportTheory", { rumus: t("pl_" + c.propagasi.model) })), h("p", {}, TEKS[st.lang].method.find(x => x[0] === "c")[1]));
   const r = await api("buat_laporan", `<!DOCTYPE html><html lang="${st.lang}"><head><meta charset="utf-8"><title>${t("reportTitle")}</title><style>${GAYA_LAPORAN}</style></head><body>${isi.outerHTML}</body></html>`);
   const b2 = $("b-laporan"); if (b2) { b2.disabled = false; b2.textContent = t("report"); }
   if (r.ok && !r.data) return;      // HP: diserahkan ke layar cetak Android
@@ -420,15 +440,20 @@ function isiLapangan() {
   const jalankan = async (nama, a, fn) => { const r = await api(nama, ...a); if (!r.ok) return toast(pesanGalat(r)); if (r.data) fn(r.data); };
   const banding = () => jalankan("bandingkan", [], d => { st.banding = d; st.sfB = d.baris[0].sf; gambarIsi(); });
   const kalib = () => jalankan("kalibrasi", [st.cfg], d => {
-    Object.assign(cfgModel("teori").propagasi, { gamma: d.gamma, pl_d0_db: d.pl_d0_db, sigma_shadowing_db: d.sigma_shadowing_db });
-    st.kalibrasi = d; gambarForm(); gambarIsi();
+    st.kalibrasi = d; pakaiRumus(d.daftar[0]);
   });
+  const pakaiRumus = ({ mae_pdr, rmse_pl, ...v }) => { Object.assign(cfgModel("teori").propagasi, v); st.kalibrasi.dipakai = v.model; gambarForm(); gambarIsi(); };
   const k = st.kalibrasi, D = st.banding;
   const out = [h("div", { class: "kepala" }, h("div", {}, h("h2", {}, t("field")), h("p", { class: "sub" }, t("fieldText")))),
     h("div", { class: "pilihan" },
       h("div", { class: "kartu" }, h("h3", {}, t("compare")), h("p", {}, t("compareText")), h("button", { class: "btn", onclick: banding }, t("pickCsv"))),
-      h("div", { class: "kartu" }, h("h3", {}, t("calibrate")), h("p", {}, k ? t("calibrated", { g: angka(k.gamma), pl: angka(k.pl_d0_db), s: angka(k.sigma_shadowing_db), n: k.titik }) : t("calibrateText")), h("button", { class: "btn", onclick: kalib }, t("pickCsv"))))];
+      h("div", { class: "kartu" }, h("h3", {}, t("calibrate")), h("p", {}, k ? t("calibrated", { rumus: t("pl_" + k.dipakai), n: k.titik, j: k.jarak }) : t("calibrateText")), h("button", { class: "btn", onclick: kalib }, t("pickCsv"))))];
+  if (k) out.push(h("div", { class: "kartu" }, h("h3", {}, t("calibTable")), h("p", { class: "ket" }, t(k.uji ? "calibTested" : "calibUntested")),
+    tabel([{ judul: t("rumus"), v: r => t("pl_" + r.model), kiri: true }, { judul: t("errPdr"), v: r => r.mae_pdr }, { judul: t("errPl"), v: r => r.rmse_pl },
+      { judul: t("koreksi"), v: r => r.koreksi_db ?? "" }, { judul: t("sigma"), v: r => r.sigma_shadowing_db },
+      { judul: t("use"), v: r => r.model === k.dipakai ? t("inUse") : h("button", { class: "btn tipis", "aria-label": `${t("use")} ${t("pl_" + r.model)}`, onclick: () => pakaiRumus(r) }, t("use")) }], k.daftar)));
   if (!D) return out;
+  if (k) out.at(-1).style.marginBottom = "24px";
   const sfs = [...new Set(D.baris.map(b => b.sf))], b = D.baris.filter(x => x.sf === st.sfB), cats = b.map(x => x.node);
   const g = ["drop", "rssi", "snr", "pathloss"].filter(m => b.every(x => x.sim[m] != null && x.fisik[m] != null)).map(m => kartuGrafik(`banding_${m}_sf${st.sfB}`, `${t(METRIK[m])}, SF${st.sfB}`, gPasang({ judul: t(METRIK[m]), cats, label: t(METRIK[m]), fmt: (v, d) => angka(v, d),
     seri: [["sim", "simulated"], ["fisik", "physical"]].map(([q, l], i) => ({ nama: t(l), warna: WARNA[i], v: b.map(x => x[q][m]), sd: b.map(x => x[q][m + "_sd"] || 0) })) })));

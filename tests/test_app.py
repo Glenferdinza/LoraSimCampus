@@ -135,11 +135,59 @@ def test_kalibrasi_menemukan_parameter_asal(tmp_path):
         rows += [["x", n["id"], k, 7, 14 - (35 + 30 * math.log10(d)), 5, 1, 60] for k in range(5)]
     data = compare.baca_csv(_csv(tmp_path / "k.csv", rows))[0]
     h = compare.kalibrasi(data, c)
-    assert (h["pl_d0_db"], h["gamma"], h["sigma_shadowing_db"]) == (35, 3, 0)
+    assert h["uji"] and (h["titik"], h["jarak"]) == (4, 4)
+    b = h["daftar"][0]
+    assert (b["model"], b["pl_d0_db"], b["gamma"], b["sigma_shadowing_db"], b["mae_pdr"], b["rmse_pl"]) == ("log_distance", 35, 3, 0, 0, 0)
+    assert [x["rmse_pl"] for x in h["daftar"] if round(x["mae_pdr"]) == 0] == sorted(x["rmse_pl"] for x in h["daftar"] if round(x["mae_pdr"]) == 0)
     for n in c["nodes"]:
         n["jarak_m"] = 4
     with pytest.raises(Salah, match="kalibrasi_jarak"):
         compare.kalibrasi(data, c)
+
+
+def test_kalibrasi_memilih_rumus_asal(tmp_path):
+    """Data dibuat dari satu rumus dengan koreksi 25 dB: rumus itu dan koreksinya harus ditemukan lagi."""
+    from app import propagasi
+    for m in propagasi.MODEL:
+        if m in ("log_distance", "hata_suburban"):      # suburban hanya bergeser dari kota, jadi setara
+            continue
+        c = scenario.periksa(kecil())
+        c["propagasi"].update(h_tx_m=3.0, h_rx_m=12.0)
+        f = sum(c["radio"]["kanal_mhz"]) / len(c["radio"]["kanal_mhz"])
+        rows = []
+        for n, d in zip(c["nodes"], (40, 90, 170, 420)):
+            n["jarak_m"] = d
+            rows += [["x", n["id"], k, 7, 14 - 25 - propagasi.rumus_db(m, d, f, 3.0, 12.0), 5, 1, 60] for k in range(5)]
+        h = {x["model"]: x for x in compare.kalibrasi(compare.baca_csv(_csv(tmp_path / "k.csv", rows))[0], c)["daftar"]}
+        assert (h[m]["koreksi_db"], h[m]["rmse_pl"]) == (25, 0)
+        # ruang bebas dan P.1411 berbentuk garis lurus terhadap log jarak, jadi log-distance ikut cocok
+        assert {k for k, x in h.items() if x["rmse_pl"] == 0} - {m, "log_distance"} <= ({"hata_suburban"} if m == "hata_kota" else set())
+
+
+def test_energi_isi_sendiri():
+    from app import engine
+    c = kecil()
+    c["energi"].update(tabel_arus="manual", v_supply="3,7", i_tx_ma="118", i_rx_ma=10)
+    c["radio"]["lorawan_overhead_byte"] = 13
+    s = engine.SimulasiP2M(scenario.periksa(c), 9, 1)
+    assert s.e_pkt_mj == pytest.approx(3.7 * 118 * s.airtime * 1e-3)
+    assert s.e_rx_kosong_mj == pytest.approx(2 * 3.7 * 10 * 30e-3)
+    for k, v in (("v_supply", 0), ("i_tx_ma", ""), ("i_rx_ma", -1)):
+        d = json.loads(json.dumps(c))
+        d["energi"][k] = v
+        with pytest.raises(Salah):
+            scenario.periksa(d)
+
+
+def test_skenario_lama_tetap_log_distance():
+    """File dari versi 1.0 harus memberi hasil yang sama: rumus dan kanalnya tidak berubah."""
+    c = scenario.bawaan()
+    c["propagasi"] = {"model": "log_distance", "d0_m": 1.0, "pl_d0_db": None, "gamma": 2.7, "sigma_shadowing_db": 3.0}
+    c["radio"].update(rencana_kanal="Drive test lama (915 MHz)", kanal_mhz=[915.0])
+    p = scenario.periksa(c)
+    assert (p["propagasi"]["model"], p["radio"]["rencana_kanal"], p["radio"]["kanal_mhz"]) == ("log_distance", "Drive test (915 MHz)", [915.0])
+    del c["propagasi"]["model"]
+    assert scenario.periksa(c)["propagasi"]["model"] == "log_distance"
 
 
 def test_csv_salah_kolom(tmp_path):
@@ -162,8 +210,8 @@ def test_bawaan_kampus_sama_dengan_firmware():
 
 
 def test_energi_bawaan_lorasim():
-    for c in (scenario.bawaan(), scenario.bawaan_kampus()):
-        assert c["energi"]["tabel_arus"] == "lorasim"
+    assert scenario.bawaan()["energi"]["tabel_arus"] == "lorasim"
+    assert scenario.bawaan_kampus()["energi"]["tabel_arus"] == "firmware"      # 3,3 V dan 90 mA, seperti alat saat pengukuran
 
 
 def test_buku_panduan_sesuai_word():

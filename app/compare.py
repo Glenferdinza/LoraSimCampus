@@ -5,6 +5,7 @@ import datetime as dt
 import math
 import statistics as st
 
+from . import engine, propagasi
 from .scenario import Salah
 
 WAJIB = ("node", "pkt", "sf", "rssi", "snr")
@@ -125,16 +126,61 @@ def banding(hasil, rows):
     return {"baris": baris, "galat": galat}
 
 
+def _cocokkan(model, titik, f, p):
+    """Parameter satu rumus dari titik (jarak, path loss, sd, ...). None kalau hasilnya tidak masuk akal."""
+    if model == "log_distance":
+        fit = st.linear_regression([10 * math.log10(t[0] / p["d0_m"]) for t in titik], [t[1] for t in titik])
+        if not 0.5 <= fit.slope <= 8:
+            return None
+        par = {"pl_d0_db": fit.intercept, "gamma": fit.slope}
+    else:
+        par = {"koreksi_db": st.fmean([t[1] - propagasi.rumus_db(model, t[0], f, p["h_tx_m"], p["h_rx_m"]) for t in titik])}
+    sisa = [(t[1] - _tebak(model, par, t[0], f, p)) ** 2 + t[2] ** 2 for t in titik]
+    return {**par, "sigma_shadowing_db": math.sqrt(st.fmean(sisa))}
+
+
+def _tebak(model, par, d, f, p):
+    if model == "log_distance":
+        return par["pl_d0_db"] + 10 * par["gamma"] * math.log10(d / p["d0_m"])
+    return propagasi.rumus_db(model, d, f, p["h_tx_m"], p["h_rx_m"]) + par["koreksi_db"]
+
+
 def kalibrasi(rows, cfg):
-    """Regresi PL(d) = PL(d0) + 10 gamma log10(d/d0) dari rata-rata RSSI tiap (node, SF)."""
+    """Cocokkan semua rumus ke pengukuran, lalu urutkan menurut galat PDR.
+
+    Dengan tiga jarak atau lebih, tiap jarak ditebak dari jarak lain, jadi galatnya berlaku untuk
+    tempat yang belum diukur. Dengan dua jarak, galat dihitung pada data yang sama."""
     r, p = cfg["radio"], cfg["propagasi"]
-    gain = r["gain_antena_tx_dbi"] + r["gain_antena_rx_dbi"] - r["rugi_kabel_db"]
+    daya = r["tx_power_dbm"] + r["gain_antena_tx_dbi"] + r["gain_antena_rx_dbi"] - r["rugi_kabel_db"]
+    kanal = engine.kanal_dari_cfg(cfg)
+    f = sum(kanal) / len(kanal)
+    tabel = engine.SENSI_SX1276 if cfg["gateway"]["tabel_sensitivitas"] == "sx1276" else engine.SENSI_LORASIM
+    bw = engine.BW_INDEX[int(r["bw_khz"])]
     jarak = {n["id"]: n["jarak_m"] for n in cfg["nodes"]}
-    titik = [(10 * math.log10(jarak[n] / p["d0_m"]), r["tx_power_dbm"] + gain - s["rssi"], s["rssi_sd"])
-             for (n, _), s in statistik_fisik(rows).items() if n in jarak]
-    if len({round(x, 6) for x, _, _ in titik}) < 2:
+    titik = [(jarak[n], daya - s["rssi"], s["rssi_sd"], 1 - s["drop"] / 100, tabel[sf][bw])
+             for (n, sf), s in statistik_fisik(rows).items() if n in jarak and sf in tabel]
+    semua = sorted({t[0] for t in titik})
+    if len(semua) < 2:
         raise Salah("kalibrasi_jarak")
-    fit = st.linear_regression([x for x, _, _ in titik], [y for _, y, _ in titik])
-    sisa = [(y - (fit.intercept + fit.slope * x)) ** 2 + sd ** 2 for x, y, sd in titik]
-    return {"pl_d0_db": round(fit.intercept, 2), "gamma": round(fit.slope, 3),
-            "sigma_shadowing_db": round(math.sqrt(st.fmean(sisa)), 2), "titik": len(titik)}
+    uji = len(semua) >= 3
+    daftar = []
+    for m in propagasi.MODEL:
+        par = _cocokkan(m, titik, f, p)
+        if par is None:
+            continue
+        galat, sisa = [], []
+        for d in semua if uji else [None]:
+            q = _cocokkan(m, [t for t in titik if t[0] != d], f, p)
+            if q is None:
+                break
+            for t in titik:
+                if d is None or t[0] == d:
+                    pl = _tebak(m, q, t[0], f, p)
+                    sisa.append((t[1] - pl) ** 2)
+                    galat.append(abs(propagasi.peluang_sampai(daya - pl - t[4], q["sigma_shadowing_db"]) - t[3]))
+        else:
+            daftar.append({"model": m, **{k: round(v, 3 if k == "gamma" else 2) for k, v in par.items()},
+                           "mae_pdr": round(100 * st.fmean(galat), 2), "rmse_pl": round(math.sqrt(st.fmean(sisa)), 2)})
+    # Galat PDR yang setara (misalnya semua paket sampai) dipisahkan oleh galat path loss.
+    daftar.sort(key=lambda x: (round(x["mae_pdr"]), x["rmse_pl"]))
+    return {"daftar": daftar, "titik": len(titik), "jarak": len(semua), "uji": uji}

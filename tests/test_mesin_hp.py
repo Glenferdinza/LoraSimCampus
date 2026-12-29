@@ -10,7 +10,7 @@ import sys
 
 import pytest
 
-from app import compare, engine, rekomendasi, scenario
+from app import compare, engine, propagasi, rekomendasi, scenario
 from app.api import data_grafik
 
 DIR = os.path.dirname(os.path.abspath(__file__))
@@ -38,10 +38,11 @@ def acak(g, model):
                          seed_awal=g.choice([1, 77, 10**9]), sf_list=sorted(g.sample(range(7, 13), 2)), full_collision=g.random() < 0.75)
     c["lorawan"].update(mode=g.choice(["unconfirmed", "confirmed"]), maks_percobaan_confirmed=g.choice([1, 3, 8]))
     c["trafik"]["model"] = g.choice(["periodik", "eksponensial"])
-    c["energi"]["tabel_arus"] = g.choice(["lorasim", "firmware"])
+    c["energi"].update(tabel_arus=g.choice(["lorasim", "firmware", "manual"]), v_supply=g.choice([3.3, 3.7]), i_tx_ma=g.choice([28.5, 118]), i_rx_ma=g.choice([0, 11.5]))
     c["radio"].update(rencana_kanal=g.choice(list(engine.RENCANA_KANAL)), payload_app_byte=g.randrange(0, 60), lorawan_overhead_byte=g.choice([0, 13]),
                       tx_power_dbm=g.choice([2, 7, 11, 14, 14.5, 20]), gain_antena_tx_dbi=g.choice([0, 2.15]))
-    c["propagasi"].update(gamma=round(g.uniform(2, 4), 2), sigma_shadowing_db=g.choice([0, 3, 7.5]), pl_d0_db=g.choice([None, 40, 63.7]))
+    c["propagasi"].update(model=g.choice(propagasi.MODEL + ("log_distance",) * 3), koreksi_db=g.choice([0, 20.5, 38.4]), h_tx_m=g.choice([1.5, 0.5]), h_rx_m=g.choice([1.5, 30]),
+                          gamma=round(g.uniform(2, 4), 2), sigma_shadowing_db=g.choice([0, 3, 7.5]), pl_d0_db=g.choice([None, 40, 63.7]))
     c["gateway"].update(tabel_sensitivitas=g.choice(["lorasim", "sx1276"]), ambang_capture_db=g.choice([6, 1.5]), maks_paket_paralel=g.choice([8, 2]))
     c["nodes"] = [{"id": g.choice(["Node %d", 'A,"%d"', "é %d"]) % i, "aktif": i == 0 or g.random() < 0.9, "sudut_deg": 10 * i,
                    "interval_s": g.choice([2, 5, 10.5]), "rssi_ref": None,
@@ -124,14 +125,20 @@ def test_rekomendasi_dan_kalibrasi_sama(tmp_path):
         kasus.append({"jenis": "rekomendasi", "cfg": c, "target": d["target"]})
         scenario._angka(d, "target", "target", 1, 100)
         py.append(rekomendasi.hitung(scenario.periksa(c), d["target"]))
-    c = scenario.bawaan()
-    for i, n in enumerate(c["nodes"]):
-        n["jarak_m"] = 3 + 4 * i
-    c["simulasi"].update(jam_selesai="08:30", jumlah_run=1)
-    u = teks_csv(engine.jalankan(c)["sheet"], tmp_path)
-    (tmp_path / "u.csv").write_bytes(u.encode())
-    kasus.append({"jenis": "kalibrasi", "cfg": c, "csv": u})
-    py.append(compare.kalibrasi(compare.baca_csv(tmp_path / "u.csv")[0], c))
+    for jarak in ((3, 7, 11, 15), (40, 90, 160, 250), (60, 60, 200, 200)):      # yang terakhir hanya dua jarak
+        for m in ("weissberger", "log_distance", "dua_sinar"):
+            c = scenario.bawaan()
+            for n, d in zip(c["nodes"], jarak):
+                n["jarak_m"] = d
+            c["propagasi"].update(model=m)
+            c["simulasi"].update(jam_selesai="08:30", jumlah_run=1)
+            u = teks_csv(engine.jalankan(c)["sheet"], tmp_path)
+            (tmp_path / "u.csv").write_bytes(u.encode())
+            kasus.append({"jenis": "kalibrasi", "cfg": c, "csv": u})
+            try:
+                py.append(compare.kalibrasi(compare.baca_csv(tmp_path / "u.csv")[0], c))
+            except scenario.Salah as e:
+                py.append({"kode": e.kode, "param": e.param})
     dekat(polos(py), di_hp(kasus, tmp_path))
 
 
@@ -139,7 +146,8 @@ UBAH = [
     ("simulasi", {"jumlah_run": "0"}), ("simulasi", {"jumlah_run": "2,5"}), ("simulasi", {"sf_list": []}), ("simulasi", {"sf_list": [6]}),
     ("simulasi", {"jam_selesai": ""}), ("simulasi", {"waktu_mulai": "2026-02-30 08:00:00"}), ("simulasi", {"jumlah_run": 200, "sf_list": [7, 8, 9, 10, 11, 12]}),
     ("radio", {"payload_app_byte": "abc"}), ("radio", {"payload_app_byte": ""}), ("radio", {"tx_power_dbm": "14,5"}), ("radio", {"tx_power_dbm": 23}),
-    ("propagasi", {"pl_d0_db": "", "gamma": "3,1"}), ("energi", {"tabel_arus": "?"}), ("gateway", {"snr_maks_db": "inf"}), ("trafik", {"model": "x"}),
+    ("propagasi", {"pl_d0_db": "", "gamma": "3,1"}), ("energi", {"tabel_arus": "?"}), ("energi", {"v_supply": "0"}), ("energi", {"i_tx_ma": ""}), ("energi", {"tabel_arus": "manual", "i_rx_ma": "9,5"}),
+    ("propagasi", {"model": "x"}), ("propagasi", {"koreksi_db": "200"}), ("propagasi", {"h_rx_m": 0}), ("radio", {"rencana_kanal": "Drive test lama"}), ("gateway", {"snr_maks_db": "inf"}), ("trafik", {"model": "x"}),
 ]
 
 

@@ -1,8 +1,8 @@
-/* Mesin simulasi untuk versi HP: port dari app/engine.py, campus.py, scenario.py, rekomendasi.py, dan compare.py.
+/* Mesin simulasi untuk versi HP: port dari app/engine.py, propagasi.py, campus.py, scenario.py, rekomendasi.py, dan compare.py.
    Turunan LoRaSim 0.2.1 (Bor, Roedig, Voigt, Alonso, MSWiM 2016, CC BY 4.0).
    Pembangkit angka acaknya sama dengan random.Random di Python, jadi setiap paket sama dengan versi Windows.
    Dijaga oleh tests/test_mesin_hp.py. Kalau app/*.py berubah, file ini ikut diubah.
-   Butuh DATA (bawaan, kampus, links) dari data.js. */
+   Butuh DATA (bawaan, kampus, links, medan) dari data.js. */
 "use strict";
 const MESIN = (() => {
 /* ---------- perilaku angka seperti Python ---------- */
@@ -112,7 +112,7 @@ const KANAL = {
   "AS923-2 (2 kanal join)": [921.4, 921.6],
   "AS923-2 (8 kanal)": [921.4, 921.6, 920.4, 920.6, 920.8, 921.0, 921.2, 920.2],
   "1 kanal tetap (J4)": [921.4],
-  "Drive test UNY (915 MHz)": [915.0],
+  "Drive test (915 MHz)": [915.0],
 };
 const ARUS_LORASIM = [22, 22, 22, 23, 24, 24, 24, 25, 25, 25, 25, 26, 31, 32, 34, 35, 44, 82, 85, 90, 105, 115, 125], V_LORASIM = 3.0;
 const arusFirmware = d => d >= 20 ? 120 : d >= 17 ? 90 : d >= 14 ? 60 : d >= 11 ? 40 : d >= 7 ? 25 : d >= 2 ? 18 : 15;
@@ -122,6 +122,32 @@ function airtime(sf, cr, pl, bw, pream = 8, crc = true) {
   return (pream + 4.25) * ts + n * ts;
 }
 const fspl = (d, f) => 20 * Math.log10(d / 1000) + 20 * Math.log10(f) + 32.44;
+
+/* ---------- rumus path loss (propagasi.py) ---------- */
+const MODEL_PL = ["log_distance", "ruang_bebas", "weissberger", "itu_vegetasi", "hata_kota", "hata_suburban", "p1411_los", "p1411_perumahan", "p1411_gedung", "dua_sinar"];
+const P1411 = { p1411_los: [2.12, 29.2, 2.11], p1411_perumahan: [3.01, 18.8, 2.07], p1411_gedung: [4.00, 10.2, 2.36] };
+function hata(d, f, hb, hm, suburban) {
+  const lf = Math.log10(f), lh = Math.log10(hb), x = Math.log10(f / 28);
+  let pl = 69.55 + 26.16 * lf - 13.82 * lh - ((1.1 * lf - 0.7) * hm - (1.56 * lf - 0.8)) + (44.9 - 6.55 * lh) * Math.log10(d / 1000);
+  if (suburban) pl = pl - 2 * (x * x) - 5.4;
+  return Math.max(pl, fspl(d, f));
+}
+function duaSinar(d, f, ht, hr) {
+  const lam = 299.792458 / f, a = ht - hr, b = ht + hr, dl = Math.sqrt(d * d + a * a), dr = Math.sqrt(d * d + b * b), s = b / dr, c = d / dr, z = Math.sqrt(15 - c * c) / 15, g = (s - z) / (s + z);
+  const kuat = 1 / (dl * dl) + g * g / (dr * dr) + 2 * g * Math.cos(2 * Math.PI / lam * (dr - dl)) / (dl * dr);
+  return -20 * Math.log10(lam / 4 / Math.PI) - 10 * Math.log10(Math.max(kuat, 1e-30));
+}
+function rumusDb(model, d, f, ht, hr) {
+  const q = P1411[model];
+  if (q) return 10 * q[0] * Math.log10(d) + q[1] + 10 * q[2] * Math.log10(f / 1000);
+  if (model === "hata_kota" || model === "hata_suburban") return hata(d, f, Math.max(ht, hr), Math.min(ht, hr), model === "hata_suburban");
+  if (model === "dua_sinar") return duaSinar(d, f, ht, hr);
+  let pl = fspl(d, f);
+  if (model === "weissberger") { const k = (f / 1000) ** 0.284; pl += d <= 14 ? 0.45 * k * d : 1.33 * k * Math.min(d, 400) ** 0.588; }
+  else if (model === "itu_vegetasi") pl += 0.2 * f ** 0.3 * Math.min(d, 400) ** 0.6;
+  return pl;
+}
+const peluangSampai = (sisa, sigma) => sigma === 0 ? +(sisa >= 0) : 0.5 * erfc(-sisa / (sigma * Math.sqrt(2)));
 
 /* ---------- data kampus (campus.py) ---------- */
 const LINKS = DATA.links.links, JARAK = LINKS.map(r => r.jarak_m), RENTANG = [Math.min(...JARAK), Math.max(...JARAK)];
@@ -148,7 +174,9 @@ class Simulasi {
     this.noise = -174 + 10 * Math.log10(this.bw * 1e3) + +g.noise_figure_db;
     this.snrMaks = +g.snr_maks_db; this.capture = +(g.ambang_capture_db ?? 6);
     this.d0 = +p.d0_m;
-    this.plD0 = p.pl_d0_db == null || p.pl_d0_db === "" ? fspl(this.d0, jumlah(this.kanal) / this.kanal.length) : +p.pl_d0_db;
+    this.fRef = jumlah(this.kanal) / this.kanal.length;
+    this.modelPl = p.model ?? "log_distance"; this.koreksi = +(p.koreksi_db ?? 0); this.hTx = +(p.h_tx_m ?? 1.5); this.hRx = +(p.h_rx_m ?? 1.5);
+    this.plD0 = p.pl_d0_db == null || p.pl_d0_db === "" ? fspl(this.d0, this.fRef) : +p.pl_d0_db;
     this.gamma = +p.gamma; this.sigma = +p.sigma_shadowing_db;
     this.eksponensial = t.model === "eksponensial"; this.jedaRx = +t.jeda_rx_window_s * 1000; this.jitter = +t.jitter_s * 1000;
     this.confirmed = (k.mode ?? "unconfirmed") === "confirmed"; this.maksCoba = Math.trunc(k.maks_percobaan_confirmed ?? 8);
@@ -159,13 +187,17 @@ class Simulasi {
     this.airtimeAck = airtime(sf, this.cr, Math.trunc(k.ack_byte ?? 12), this.bw, this.npream, false);
     let arus = arusFirmware(this.ptx);
     if (e.tabel_arus === "lorasim") { this.v = V_LORASIM; arus = ARUS_LORASIM[Math.max(0, Math.min(Math.trunc(this.ptx) + 2, ARUS_LORASIM.length - 1))]; }
+    else if (e.tabel_arus === "manual") arus = +e.i_tx_ma;
     this.ePkt = this.v * arus * this.airtime * 1e-3;
     this.eRxKosong = 2 * this.v * this.iRx * +(k.durasi_rx_window_kosong_ms ?? 30) * 1e-3;
     this.ePesan = this.ePkt + (this.mentah ? 0 : this.eRxKosong);
     this.nodes = cfg.nodes.filter(n => n.aktif ?? true).map(n => ({ id: n.id, jarak: +n.jarak_m, interval: +n.interval_s * 1000, pkt: 0, eTx: 0, eRx: 0, link: null }));
     if (this.kampus) for (const n of this.nodes) { const l = linksSf(sf); n.link = this.rng.choices(l, bobot(n.jarak, l)); }
   }
-  plMean(d) { return this.plD0 + 10 * this.gamma * Math.log10(Math.max(d, this.d0 * 0.1) / this.d0); }
+  plMean(d) {
+    if (this.modelPl !== "log_distance") return rumusDb(this.modelPl, d, this.fRef, this.hTx, this.hRx) + this.koreksi;
+    return this.plD0 + 10 * this.gamma * Math.log10(Math.max(d, this.d0 * 0.1) / this.d0);
+  }
   /* Urutan cek LoRaSim: frekuensi, SF, preamble, capture. SF dan bandwidth semua paket sama. */
   cekTabrakan(p) {
     const batas = this.bw === 500 ? 120 : this.bw === 250 ? 60 : 30;
@@ -312,7 +344,7 @@ function satuRun(c, sf, run, jenis) {
       pesan_sim: sim.pesan.map(m => ({ ...m, run, sf })), sheet_sim: sheet.map(r => ({ ...r, run })),
     };
   }
-  const h = { per_run: ringkas(sim, run), snr: {}, sheet: {}, info: { sf, airtime_ms: sim.airtime, airtime_ack_ms: sim.airtimeAck, Epkt_mJ: sim.ePkt, sensitivitas_dBm: sim.sensi, noise_floor_dBm: sim.noise, pl_d0_dB: sim.plD0, kanal_mhz: sim.kanal } };
+  const h = { per_run: ringkas(sim, run), snr: {}, sheet: {}, info: { sf, airtime_ms: sim.airtime, airtime_ack_ms: sim.airtimeAck, Epkt_mJ: sim.ePkt, sensitivitas_dBm: sim.sensi, noise_floor_dBm: sim.noise, pl_d0_dB: sim.plMean(sim.d0), kanal_mhz: sim.kanal } };
   const lebar = Math.max(durasi / 96, 1), titik = f => Object.keys(f).map(Number).sort((a, b) => a - b).map(i => [bulat((i + 0.5) * lebar / 1000, 1), f[i]]);
   if (run === 0) { h.energi = {}; h.rssi = {}; }
   for (const n of sim.nodes) {
@@ -356,8 +388,8 @@ function gabung(c, hs, sweep) {
     if (s.length) sheet.push({ sf, node: n.id, bagian: s });
   }));
   if (c.model === "teori") {
-    const p = c.propagasi, r = c.radio, gain = r.gain_antena_tx_dbi + r.gain_antena_rx_dbi - r.rugi_kabel_db, jd = nodes.map(n => n.jarak_m), a = Math.min(p.d0_m, ...jd), b = Math.max(...jd) * 2.5;
-    grafik.rssi_jarak = { sigma: p.sigma_shadowing_db, kurva: Array.from({ length: 121 }, (_, i) => a + (b - a) * i / 120).map(x => [bulat(x, 2), bulat(r.tx_power_dbm + gain - info[0].pl_d0_dB - 10 * p.gamma * Math.log10(x / p.d0_m), 2)]) };
+    const p = c.propagasi, r = c.radio, gain = r.gain_antena_tx_dbi + r.gain_antena_rx_dbi - r.rugi_kabel_db, jd = nodes.map(n => n.jarak_m), a = Math.min(p.d0_m, ...jd), b = Math.max(...jd) * 2.5, sim = new Simulasi({ ...c, nodes: [] }, 7, 0);
+    grafik.rssi_jarak = { sigma: p.sigma_shadowing_db, kurva: Array.from({ length: 121 }, (_, i) => a + (b - a) * i / 120).map(x => [bulat(x, 2), bulat(r.tx_power_dbm + gain - sim.plMean(x), 2)]) };
   } else {
     const [lo, hi] = RENTANG, d = Array.from({ length: 61 }, (_, i) => lo * (hi / lo) ** (i / 60));
     grafik.pdr_jarak = sfs.map(sf => ({ sf, kurva: d.map(x => [bulat(x, 1), bulat(100 * pdrHarapan(x, sf), 1)]), ukur: linksSf(sf).map(r => [r.jarak_m, bulat(100 * r.pdr, 1)]) }));
@@ -379,6 +411,8 @@ function lengkapi(c) {
     if (!objek(v)) throw new Salah("bukan_skenario");
     for (const a in v) if (!a.startsWith("_")) out[k][a] = v[a];
   }
+  if (objek(c.propagasi) && "gamma" in c.propagasi && !("model" in c.propagasi)) out.propagasi.model = "log_distance";
+  if (String(out.radio.rencana_kanal).startsWith("Drive test")) out.radio.rencana_kanal = "Drive test (915 MHz)";
   return out;
 }
 const bawaanKampus = () => lengkapi(structuredClone(DATA.kampus));
@@ -404,9 +438,13 @@ function periksa(cfg) {
   if (KANAL[r.rencana_kanal]) r.kanal_mhz = [...KANAL[r.rencana_kanal]];
   if (c.model === "kampus") r.tx_power_dbm = DATA.links.setelan.tx_dbm;
   cekAngka(r, "tx_power_dbm", "txPower", 0, 22); cekAngka(r, "payload_app_byte", "payload", 0, 242, true);
-  if (!["firmware", "lorasim"].includes(c.energi.tabel_arus)) tolak();
+  const e = c.energi;
+  if (!["firmware", "lorasim", "manual"].includes(e.tabel_arus)) tolak();
+  cekAngka(e, "v_supply", "vSupply", 0.5, 50); cekAngka(e, "i_tx_ma", "iTx", 0.1, 5000); cekAngka(e, "i_rx_ma", "iRx", 0, 5000);
   cekAngka(r, "lorawan_overhead_byte", "overhead", 0, 64, true);
   for (const a of ["gain_antena_tx_dbi", "gain_antena_rx_dbi", "rugi_kabel_db"]) cekAngka(r, a, "gain", -30, 30);
+  if (!MODEL_PL.includes(p.model)) tolak();
+  cekAngka(p, "koreksi_db", "koreksi", -100, 150); cekAngka(p, "h_tx_m", "hTx", 0.1, 200); cekAngka(p, "h_rx_m", "hRx", 0.1, 200);
   cekAngka(p, "gamma", "gamma", 0.5, 8); cekAngka(p, "sigma_shadowing_db", "sigma", 0, 30);
   if (p.pl_d0_db == null || p.pl_d0_db === "") p.pl_d0_db = null; else cekAngka(p, "pl_d0_db", "pl0", 0, 200);
   if (!["lorasim", "sx1276"].includes(g.tabel_sensitivitas)) tolak();
@@ -441,7 +479,7 @@ function rekomendasi(cfg, target) {
   const pdr = (d, sf) => {
     if (kampus) return pdrHarapan(d, sf);
     const s = sim[sf], sisa = s.ptx + s.gain - s.plMean(d) - s.sensi;
-    return s.sigma === 0 ? +(sisa >= 0) : 0.5 * erfc(-sisa / (s.sigma * Math.sqrt(2)));
+    return peluangSampai(sisa, s.sigma);
   };
   const pilih = d => {
     const calon = SF.map(sf => [sf, pdr(d, sf)]), cukup = calon.filter(([, p]) => p >= T && p > 0).map(([sf, p]) => [sim[sf].ePesan / p, sf, p]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
@@ -523,12 +561,41 @@ function banding(H, rows) {
   }
   return { baris, galat };
 }
-function kalibrasi(rows, c) {
-  const r = c.radio, p = c.propagasi, gain = r.gain_antena_tx_dbi + r.gain_antena_rx_dbi - r.rugi_kabel_db, jarak = new Map(c.nodes.map(n => [n.id, n.jarak_m]));
-  const q = statistikFisik(rows).filter(x => jarak.has(x.node)).map(({ node, s }) => [10 * Math.log10(jarak.get(node) / p.d0_m), r.tx_power_dbm + gain - s.rssi, s.rssi_sd]);
-  if (new Set(q.map(a => bulat(a[0], 6))).size < 2) throw new Salah("kalibrasi_jarak");
-  const mx = rata(q.map(a => a[0])), my = rata(q.map(a => a[1])), m = fsum(q.map(a => (a[0] - mx) * (a[1] - my))) / fsum(q.map(a => (a[0] - mx) ** 2)), b = my - m * mx;
-  return { pl_d0_db: bulat(b, 2), gamma: bulat(m, 3), sigma_shadowing_db: bulat(Math.sqrt(rata(q.map(([x, y, s]) => (y - (b + m * x)) ** 2 + s ** 2))), 2), titik: q.length };
+function cocokkan(model, titik, f, p) {
+  let par;
+  if (model === "log_distance") {
+    const x = titik.map(t => 10 * Math.log10(t[0] / p.d0_m)), mx = rata(x), my = rata(titik.map(t => t[1]));
+    const m = fsum(titik.map((t, i) => (x[i] - mx) * (t[1] - my))) / fsum(x.map(a => (a - mx) ** 2));
+    if (!(0.5 <= m && m <= 8)) return null;
+    par = { pl_d0_db: my - m * mx, gamma: m };
+  } else par = { koreksi_db: rata(titik.map(t => t[1] - rumusDb(model, t[0], f, p.h_tx_m, p.h_rx_m))) };
+  return { ...par, sigma_shadowing_db: Math.sqrt(rata(titik.map(t => (t[1] - tebak(model, par, t[0], f, p)) ** 2 + t[2] ** 2))) };
+}
+const tebak = (model, par, d, f, p) => model === "log_distance" ? par.pl_d0_db + 10 * par.gamma * Math.log10(d / p.d0_m) : rumusDb(model, d, f, p.h_tx_m, p.h_rx_m) + par.koreksi_db;
+function kalibrasi(rows, c) {        // tiap jarak ditebak dari jarak lain kalau ada tiga jarak atau lebih
+  const r = c.radio, p = c.propagasi, daya = r.tx_power_dbm + r.gain_antena_tx_dbi + r.gain_antena_rx_dbi - r.rugi_kabel_db, jarak = new Map(c.nodes.map(n => [n.id, n.jarak_m]));
+  const kanal = KANAL[r.rencana_kanal] || r.kanal_mhz.map(Number), f = jumlah(kanal) / kanal.length, tabel = SENSI[c.gateway.tabel_sensitivitas === "sx1276" ? "sx1276" : "lorasim"], bw = BW[Math.trunc(r.bw_khz)];
+  const titik = statistikFisik(rows).filter(x => jarak.has(x.node) && tabel[x.sf]).map(({ node, sf, s }) => [jarak.get(node), daya - s.rssi, s.rssi_sd, 1 - s.drop / 100, tabel[sf][bw]]);
+  const semua = [...new Set(titik.map(t => t[0]))].sort((a, b) => a - b), uji = semua.length >= 3, daftar = [];
+  if (semua.length < 2) throw new Salah("kalibrasi_jarak");
+  for (const m of MODEL_PL) {
+    const par = cocokkan(m, titik, f, p), galat = [], sisa = [];
+    if (!par) continue;
+    let sah = true;
+    for (const d of uji ? semua : [null]) {
+      const q = cocokkan(m, titik.filter(t => t[0] !== d), f, p);
+      if (!q) { sah = false; break; }
+      for (const t of titik) if (d === null || t[0] === d) {
+        const pl = tebak(m, q, t[0], f, p);
+        sisa.push((t[1] - pl) ** 2); galat.push(Math.abs(peluangSampai(daya - pl - t[4], q.sigma_shadowing_db) - t[3]));
+      }
+    }
+    if (!sah) continue;
+    for (const k in par) par[k] = bulat(par[k], k === "gamma" ? 3 : 2);
+    daftar.push({ model: m, ...par, mae_pdr: bulat(100 * rata(galat), 2), rmse_pl: bulat(Math.sqrt(rata(sisa)), 2) });
+  }
+  daftar.sort((a, b) => bulat(a.mae_pdr, 0) - bulat(b.mae_pdr, 0) || a.rmse_pl - b.rmse_pl);
+  return { daftar, titik: titik.length, jarak: semua.length, uji };
 }
 
 return { Salah, KANAL, MAKS_NODE, RENTANG, LINKS, bawaan, bawaanKampus, periksa, periksaBeban, tugas, satuRun, gabung, rekomendasi, bacaCsv, banding, kalibrasi, csv };

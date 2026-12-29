@@ -1,5 +1,5 @@
 {
- "sumber": "Drive test LoRa kampus UNY 2026, ringkasan per link",
+ "sumber": "Drive test LoRa sebuah kampus 2026, ringkasan per link",
  "setelan": {
   "tx_dbm": 17,
   "bw_khz": 125,
@@ -8,7 +8,8 @@
  },
  "bandwidth": 0.2,
  "mae_pdr_lolo": 11.74,
- "mae_pdr_teori": 18.14,
+ "mae_pdr_teori": 10.18,
+ "mae_pdr_log_distance": 18.14,
  "mae_pdr_rata": 21.3,
  "links": [
   {

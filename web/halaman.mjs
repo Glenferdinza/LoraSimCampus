@@ -102,7 +102,7 @@ export function halaman(T, { kampus, rilis, versi, akar, ukuran, cerita }) {
 <section class="lebar" id="uji">
   <div class="pengantar"><h2>${T.judulUji}</h2><p>${T.beda}</p></div>
   <div class="dua">
-    <div><h3>${T.judulGalat}</h3><div class="tumbuh">${galat(T.kampus, kampus.mae_pdr_lolo, "ok")}${galat(T.teori, kampus.mae_pdr_teori, "tb")}</div><p class="ket">${T.ketGalat}</p></div>
+    <div><h3>${T.judulGalat}</h3><div class="tumbuh">${galat(T.teori, kampus.mae_pdr_teori, "ok")}${galat(T.kampus, kampus.mae_pdr_lolo, "ok")}${galat(T.logDistance, kampus.mae_pdr_log_distance, "tb")}</div><p class="ket">${T.ketGalat}</p></div>
     <div><h3>${T.judulCocok}</h3><ul class="cocok">${T.uji.map(([a, b]) => `<li><strong>${angka(a, 0)}</strong><span>${b}</span></li>`).join("")}</ul></div>
   </div>
 </section>

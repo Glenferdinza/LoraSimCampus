@@ -86,7 +86,7 @@ def test_setiap_tabrakan_sama(sf, lengkap, trafik):
 
 def test_path_loss_dan_energi_sama():
     c = cfg(tx_power_dbm=14, gain_antena_tx_dbi=0)
-    c["propagasi"].update(d0_m=ASLI["d0"], pl_d0_db=ASLI["Lpld0"], gamma=ASLI["gamma"], sigma_shadowing_db=0)
+    c["propagasi"].update(model="log_distance", d0_m=ASLI["d0"], pl_d0_db=ASLI["Lpld0"], gamma=ASLI["gamma"], sigma_shadowing_db=0)
     c["energi"]["tabel_arus"] = "lorasim"
     sim = engine.SimulasiP2M(c, 9, 1)
     for d in (40, 77, 300, 1000):
@@ -99,7 +99,8 @@ def test_path_loss_dan_energi_sama():
 def test_rekomendasi_sama_dengan_experiment_3():
     """Tanpa shadowing: SF dengan airtime terpendek yang sensitivitasnya masih di bawah Prx."""
     c = cfg()
-    c["propagasi"].update(gamma=2.08, pl_d0_db=94.09, sigma_shadowing_db=0)
+    c["gateway"]["tabel_sensitivitas"] = "lorasim"
+    c["propagasi"].update(model="log_distance", gamma=2.08, pl_d0_db=94.09, sigma_shadowing_db=0)
     n = rekomendasi.Penilai(c)
     dipakai = set()
     for i in range(400):

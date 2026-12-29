@@ -3,6 +3,7 @@
 Turunan LoRaSim 0.2.1 (Bor, Roedig, Voigt, Alonso, MSWiM 2016, CC BY 4.0).
 Bagian dari LoRaSim: rumus airtime, tabel sensitivitas terukur, path loss log-distance,
 urutan cek tabrakan (frekuensi, SF, preamble, capture).
+Rumus path loss lain ada di propagasi.py.
 Tambahan: posisi node tetap, trafik periodik LMIC, kanal AS923, uplink confirmed dengan
 gateway half-duplex, shadowing per paket, dan model "kampus" berbasis data ukur (campus.py).
 """
@@ -19,7 +20,8 @@ import statistics
 
 import simpy
 
-from . import campus
+from . import campus, propagasi
+from .propagasi import fspl_db
 
 # --------------------------------------------------------------------------
 # Tabel
@@ -51,7 +53,7 @@ RENCANA_KANAL = {
     "AS923-2 (2 kanal join)": [921.4, 921.6],
     "AS923-2 (8 kanal)": [921.4, 921.6, 920.4, 920.6, 920.8, 921.0, 921.2, 920.2],
     "1 kanal tetap (J4)": [921.4],
-    "Drive test UNY (915 MHz)": [915.0],
+    "Drive test (915 MHz)": [915.0],
 }
 
 
@@ -86,10 +88,6 @@ def airtime_ms(sf, cr, pl, bw_khz, n_pream=8, crc=True):
     nsym = 8 + max(math.ceil((8.0 * pl - 4.0 * sf + 28 + (16 if crc else 0) - 20 * h)
                              / (4.0 * (sf - 2 * de))) * (cr + 4), 0)
     return tpream + nsym * tsym
-
-
-def fspl_db(d_m, f_mhz):
-    return 20 * math.log10(d_m / 1000.0) + 20 * math.log10(f_mhz) + 32.44
 
 
 def kanal_dari_cfg(cfg):
@@ -166,7 +164,10 @@ class SimulasiP2M:
 
         p = cfg["propagasi"]
         self.d0 = float(p["d0_m"])
-        f_ref = sum(self.kanal) / len(self.kanal)
+        f_ref = self.f_ref = sum(self.kanal) / len(self.kanal)
+        self.model_pl = p.get("model", "log_distance")
+        self.koreksi = float(p.get("koreksi_db", 0))
+        self.h_tx, self.h_rx = float(p.get("h_tx_m", 1.5)), float(p.get("h_rx_m", 1.5))
         self.pl_d0 = float(p["pl_d0_db"]) if p.get("pl_d0_db") not in (None, "") else fspl_db(self.d0, f_ref)
         self.gamma = float(p["gamma"])
         self.sigma = float(p["sigma_shadowing_db"])
@@ -193,6 +194,8 @@ class SimulasiP2M:
         if e.get("tabel_arus") == "lorasim":
             self.v = V_LORASIM
             arus = ARUS_LORASIM[max(0, min(int(self.ptx) + 2, len(ARUS_LORASIM) - 1))]
+        elif e.get("tabel_arus") == "manual":
+            arus = float(e["i_tx_ma"])
         else:
             arus = tx_current_ma(self.ptx)
         self.e_pkt_mj = self.v * arus * self.airtime * 1e-3
@@ -209,6 +212,8 @@ class SimulasiP2M:
 
     # ---- propagasi --------------------------------------------------------
     def path_loss_mean(self, d):
+        if self.model_pl != "log_distance":
+            return propagasi.rumus_db(self.model_pl, d, self.f_ref, self.h_tx, self.h_rx) + self.koreksi
         return self.pl_d0 + 10 * self.gamma * math.log10(max(d, self.d0 * 0.1) / self.d0)
 
     def rssi(self, node):
@@ -514,7 +519,7 @@ def _satu_run(cfg, sf, run, penuh=True, progres=None, berhenti=None):
         h.update(transmisi=sim.log, pesan=sim.pesan, sheet=sheet, info={
             "sf": sf, "airtime_ms": sim.airtime, "airtime_ack_ms": sim.airtime_ack,
             "Epkt_mJ": sim.e_pkt_mj, "sensitivitas_dBm": sim.sensi,
-            "noise_floor_dBm": sim.noise_floor, "pl_d0_dB": sim.pl_d0, "kanal_mhz": sim.kanal})
+            "noise_floor_dBm": sim.noise_floor, "pl_d0_dB": sim.path_loss_mean(sim.d0), "kanal_mhz": sim.kanal})
     return h
 
 

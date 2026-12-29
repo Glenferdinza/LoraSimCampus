@@ -96,7 +96,7 @@ function isiHasil() {
   const c = R.config, sfs = c.simulasi.sf_list, sweep = R.jenis === "sweep";
   const aktif = c.nodes.filter(n => sweep || n.aktif);
   const kepala = h("div", { class: "kepala" }, h("div", {}, h("h2", {}, t(sweep ? "resultSweep" : "result")),
-    h("p", { class: "sub" }, t("meta", { model: t(c.model === "kampus" ? "modelCampus" : "modelTheory"), mode: sweep ? t("unconfirmed") + " / " + t("confirmed") : t(c.lorawan.mode), n: aktif.length, run: c.simulasi.jumlah_run, energi: t(c.energi.tabel_arus === "lorasim" ? "energyShortLorasim" : "energyFirmware") }))),
+    h("p", { class: "sub" }, t("meta", { model: t(c.model === "kampus" ? "modelCampus" : "modelTheory"), mode: sweep ? t("unconfirmed") + " / " + t("confirmed") : t(c.lorawan.mode), n: aktif.length, run: c.simulasi.jumlah_run, energi: namaEnergi(c) }))),
     h("div", { class: "kanan" }, pilihSf(sfs), h("button", { class: "btn", id: "b-laporan", onclick: laporan }, t("report")), h("button", { class: "btn", onclick: bukaFolder }, t("openFolder"))));
   if (sweep) return [kepala, h("div", { class: "grafik" }, grafikSweep(R, st.sf).map(g => kartuGrafik(...g))), tabelSweep(R)];
   return [kepala, tabelSf(R), h("div", { class: "grafik" }, grafikHasil(R, st.sf).map(g => kartuGrafik(...g))), tabelNode(R)];

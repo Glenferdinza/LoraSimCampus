@@ -4,7 +4,7 @@ import os
 
 import pytest
 
-from app import campus, engine
+from app import campus, engine, propagasi, scenario
 
 DEF = os.path.join(os.path.dirname(engine.__file__), "data", "default_config.json")
 
@@ -18,6 +18,43 @@ def cfg(**sim):
 def test_airtime_nilai_acuan():
     assert engine.airtime_ms(7, 1, 23, 125) == pytest.approx(61.696, abs=1e-3)
     assert engine.airtime_ms(10, 1, 23, 125) == pytest.approx(370.688, abs=1e-3)
+
+
+@pytest.mark.parametrize("model,d,nilai", [      # dihitung terpisah dari rumus di sumbernya, 915 MHz, antena 1,5 dan 2 m
+    ("ruang_bebas", 100, 71.668), ("weissberger", 100, 91.111), ("weissberger", 10, 56.056), ("itu_vegetasi", 100, 96.182),
+    ("p1411_los", 100, 70.786), ("p1411_perumahan", 100, 78.202), ("p1411_gedung", 100, 89.289),
+    ("hata_kota", 100, 99.916), ("hata_suburban", 100, 89.930)])
+def test_rumus_nilai_acuan(model, d, nilai):
+    assert propagasi.rumus_db(model, d, 915.0, 1.5, 2.0) == pytest.approx(nilai, abs=0.02)
+
+
+def test_dua_sinar_jarak_jauh():
+    """Jauh dari titik patah, pantulan membuat path loss naik 40 dB per dekade."""
+    a, b = (propagasi.rumus_db("dua_sinar", d, 915.0, 1.5, 1.5) for d in (5000, 50000))
+    assert b - a == pytest.approx(40, abs=0.5)
+
+
+def test_medan_dan_bawaan():
+    pakai = {k: v for k, v in propagasi.MEDAN[0].items() if k != "id"}
+    assert pakai.items() <= scenario.bawaan()["propagasi"].items()
+    for m in propagasi.MEDAN:
+        c = scenario.bawaan()
+        c["propagasi"].update({k: v for k, v in m.items() if k != "id"})
+        assert scenario.periksa(c)["propagasi"]["model"] in propagasi.MODEL
+
+
+def test_rumus_bawaan_mendekati_data_kampus():
+    """Rumus bawaan pada setelan alat pengukuran: galat PDR di bawah 10,5 poin, log-distance lama 18."""
+    from app import rekomendasi
+    c = scenario.bawaan_kampus()
+    c["model"] = "teori"
+    galat = {}
+    for nama, p in (("bawaan", {}), ("lama", {"model": "log_distance", "gamma": 2.7, "sigma_shadowing_db": 3.0})):
+        c["propagasi"].update(p)
+        n = rekomendasi.Penilai(scenario.periksa(c))
+        v = [abs(n.pdr(r["jarak_m"], r["sf"]) - r["pdr"]) for r in campus.data()["links"]]
+        galat[nama] = 100 * sum(v) / len(v)
+    assert galat["bawaan"] < 10.5 and galat["lama"] > 18
 
 
 def test_seed_sama_hasil_sama():

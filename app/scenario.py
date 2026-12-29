@@ -5,7 +5,7 @@ import datetime as dt
 import json
 import math
 
-from . import campus, engine
+from . import campus, engine, propagasi
 from .paths import DEFAULT_CONFIG, KAMPUS_CONFIG
 
 MAKS_NODE = 8
@@ -43,6 +43,11 @@ def lengkapi(cfg):
             out[k].update({a: b for a, b in v.items() if not a.startswith("_")})
         else:
             out[k] = v
+    p = cfg.get("propagasi")
+    if isinstance(p, dict) and "gamma" in p and "model" not in p:      # skenario lama sebelum rumus bisa dipilih
+        out["propagasi"]["model"] = "log_distance"
+    if str(out["radio"].get("rencana_kanal")).startswith("Drive test"):
+        out["radio"]["rencana_kanal"] = "Drive test (915 MHz)"      # namanya berbeda di versi lama
     return out
 
 
@@ -92,11 +97,20 @@ def periksa(cfg):
         r["tx_power_dbm"] = campus.data()["setelan"]["tx_dbm"]
     _angka(r, "tx_power_dbm", "txPower", 0, 22)
     _angka(r, "payload_app_byte", "payload", 0, 242, True)
-    if c["energi"]["tabel_arus"] not in ("firmware", "lorasim"):
+    e = c["energi"]
+    if e["tabel_arus"] not in ("firmware", "lorasim", "manual"):
         raise Salah("bukan_skenario")
+    _angka(e, "v_supply", "vSupply", 0.5, 50)
+    _angka(e, "i_tx_ma", "iTx", 0.1, 5000)
+    _angka(e, "i_rx_ma", "iRx", 0, 5000)
     _angka(r, "lorawan_overhead_byte", "overhead", 0, 64, True)
     for a in ("gain_antena_tx_dbi", "gain_antena_rx_dbi", "rugi_kabel_db"):
         _angka(r, a, "gain", -30, 30)
+    if p["model"] not in propagasi.MODEL:
+        raise Salah("bukan_skenario")
+    _angka(p, "koreksi_db", "koreksi", -100, 150)
+    _angka(p, "h_tx_m", "hTx", 0.1, 200)
+    _angka(p, "h_rx_m", "hRx", 0.1, 200)
     _angka(p, "gamma", "gamma", 0.5, 8)
     _angka(p, "sigma_shadowing_db", "sigma", 0, 30)
     if p.get("pl_d0_db") in (None, ""):

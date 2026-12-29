@@ -10,7 +10,7 @@ import statistics as st
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from app import campus  # noqa: E402
+from app import campus, engine, propagasi  # noqa: E402
 
 OUT = campus.PATH
 
@@ -65,17 +65,30 @@ def main(paket_csv, zona_csv):
 
     kandidat = {h: round(mae_lolo(h), 2) for h in (0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5)}
     h = min(kandidat, key=kandidat.get)
-    # Teori default (free space 1 m, gamma 2,7, sigma 3, 17 dBm) praktis 100% di seluruh rentang ini.
-    teori = round(100 * st.fmean(1 - r["pdr"] for r in links), 2)
+    # Log-distance tanpa kalibrasi (free space 1 m, gamma 2,7, sigma 3, 17 dBm) praktis 100% di seluruh rentang ini.
+    polos = round(100 * st.fmean(1 - r["pdr"] for r in links), 2)
+
+    def rumus(data):
+        """Koreksi lokasi dan sigma rumus bawaan mode Teori (Weissberger), sensitivitas datasheet."""
+        s = [17 - r["rssi"] - propagasi.rumus_db("weissberger", r["jarak_m"], 915.0) for r in data]
+        return st.fmean(s), math.sqrt(st.pvariance(s) + st.fmean(r["rssi_sd"] ** 2 for r in data))
+
+    def galat_rumus(r, k, s):
+        pl = propagasi.rumus_db("weissberger", r["jarak_m"], 915.0) + k
+        return abs(propagasi.peluang_sampai(17 - pl - engine.SENSI_SX1276[r["sf"]][0], s) - r["pdr"])
+
+    # Semua SF di satu jarak disembunyikan sekaligus
+    teori = round(100 * st.fmean(galat_rumus(r, *rumus([o for o in links if o["jarak_m"] != r["jarak_m"]])) for r in links), 2)
+    print("rumus bawaan: koreksi %.2f dB, sigma %.2f dB (isi app/data/medan.json)" % rumus(links))
     # Pembanding naif: rata-rata semua link lain dengan SF sama, tanpa melihat jarak.
     naif = round(mae_lolo(1e6), 2)
-    json.dump({"sumber": "Drive test LoRa kampus UNY 2026, ringkasan per link",
+    json.dump({"sumber": "Drive test LoRa sebuah kampus 2026, ringkasan per link",
                "setelan": {"tx_dbm": 17, "bw_khz": 125, "cr": "4/5", "frekuensi_mhz": 915},
-               "bandwidth": h, "mae_pdr_lolo": kandidat[h], "mae_pdr_teori": teori, "mae_pdr_rata": naif,
+               "bandwidth": h, "mae_pdr_lolo": kandidat[h], "mae_pdr_teori": teori, "mae_pdr_log_distance": polos, "mae_pdr_rata": naif,
                "links": links}, open(OUT, "w", encoding="utf-8"), indent=1)
     print(len(links), "baris;", len({r["jarak_m"] for r in links}), "jarak")
     print("MAE PDR leave-one-link-out per bandwidth:", kandidat)
-    print("dipakai", h, "| teori", teori, "| rata-rata tanpa jarak", naif)
+    print("dipakai", h, "| teori", teori, "| log-distance tanpa kalibrasi", polos, "| rata-rata tanpa jarak", naif)
     print("sd rssi maks", max(r["rssi_sd"] for r in links))
 
 

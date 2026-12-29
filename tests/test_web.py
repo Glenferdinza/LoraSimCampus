@@ -237,7 +237,7 @@ def test_hp(buka, situs):
     assert pg.evaluate("document.documentElement.scrollWidth") <= 360
     pg.tap("#jalan .btn")
     pg.wait_for_selector("#a-pdr", timeout=60000)
-    assert pg.inner_text("#a-pdr") == "98,75%"
+    assert pg.inner_text("#a-pdr") == "99,16%"
     with pg.expect_download(timeout=60000):
         pg.tap("#b-data")
     pg.tap("#nav button:last-child")

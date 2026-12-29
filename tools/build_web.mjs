@@ -1,7 +1,7 @@
 /* Rakit situs statis ke build/web: halaman utama (ID, EN), simulator desktop, dan simulator HP.
    node tools/build_web.mjs [folder tujuan]
    node tools/build_web.mjs --rilis      catat ukuran dan SHA256 file di dist/ ke web/rilis.json
-   Ditulis dalam Node supaya bisa dijalankan Vercel tanpa memasang apa pun. */
+   Ditulis dalam Node supaya bisa dijalankan Vercel dan Cloudflare tanpa memasang apa pun. */
 import { createHash } from "node:crypto";
 import { cpSync, copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -25,7 +25,7 @@ const tulis = (f, s) => { mkdirSync(dirname(join(out, f)), { recursive: true });
 rmSync(out, { recursive: true, force: true });
 
 /* Simulator: data dan mesinnya dipakai juga untuk menghitung angka di halaman utama */
-const data = `const DATA = ${JSON.stringify({ versi, bawaan: json("app/data/default_config.json"), kampus: json("app/data/campus_config.json"), links: kampus })};\n`;
+const data = `const DATA = ${JSON.stringify({ versi, bawaan: json("app/data/default_config.json"), kampus: json("app/data/campus_config.json"), links: kampus, medan: json("app/data/medan.json") })};\n`;
 const M = runInThisContext(data + teks("android/www/mesin.js") + "\nMESIN");
 function skenario(jarak) {
   const c = M.bawaanKampus(), a = c.nodes[0];
@@ -46,7 +46,7 @@ const T = json("web/teks.json");
 tulis("index.html", halaman(T.id, { kampus, rilis, versi, ukuran, cerita, akar: "" }));
 tulis("en/index.html", halaman(T.en, { kampus, rilis, versi, ukuran, cerita, akar: "../" }));
 cpSync(p("web/font"), join(out, "font"), { recursive: true });
-for (const f of ["web.css", "gerak.js", "ikon.svg"]) copyFileSync(p("web", f), join(out, f));
+for (const f of ["web.css", "gerak.js", "ikon.svg", "_headers"]) copyFileSync(p("web", f), join(out, f));
 cpSync(p("web/gambar"), join(out, "gambar"), { recursive: true, filter: f => !f.endsWith(".json") });
 
 /* Simulator: tampilan dari app/ui atau android/www, mesin dan API dari android/www */

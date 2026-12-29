@@ -43,15 +43,18 @@
     "maks_paket_paralel": 8,
     "noise_figure_db": 6.0,
     "snr_maks_db": 13.5,
-    "tabel_sensitivitas": "lorasim",
+    "tabel_sensitivitas": "sx1276",
     "ambang_capture_db": 6.0
   },
   "propagasi": {
-    "model": "log_distance",
+    "model": "weissberger",
+    "koreksi_db": 38.4,
+    "h_tx_m": 1.5,
+    "h_rx_m": 1.5,
     "d0_m": 1.0,
     "pl_d0_db": null,
     "gamma": 2.7,
-    "sigma_shadowing_db": 3.0
+    "sigma_shadowing_db": 13.5
   },
   "trafik": {
     "model": "periodik",
@@ -61,6 +64,7 @@
   "energi": {
     "tabel_arus": "lorasim",
     "v_supply": 3.3,
+    "i_tx_ma": 90.0,
     "i_rx_ma": 11.0
   },
   "rssi_ref_default": -45,

@@ -6,10 +6,24 @@ Aplikasi Windows, Android, dan browser untuk mensimulasikan jaringan LoRaWAN kec
 
 | Model | Sumber |
 |---|---|
-| Teori | Rumus LoRaSim: path loss log-distance, shadowing, dan tabel sensitivitas |
-| Kampus UNY | Ringkasan drive test LoRa di kampus UNY: 26 jarak (24,7 sampai 288 m), SF7 sampai SF12, 17 dBm |
+| Teori | Rumus path loss sesuai medan, shadowing, dan tabel sensitivitas |
+| Data kampus | Ringkasan drive test LoRa di sebuah kampus: 26 jarak (24,7 sampai 288 m), SF7 sampai SF12, 17 dBm |
 
-Ketepatan mode kampus diuji dengan menyembunyikan satu link, lalu menebak PDR-nya dari link lain. Rata-rata galatnya 11,7 poin persen. Rumus teori dengan parameter bawaan: 18,1 poin persen.
+Ketepatannya diuji dengan menyembunyikan satu lokasi ukur, lalu menebak PDR-nya dari lokasi lain:
+
+| Cara menebak | Rata-rata galat PDR |
+|---|---|
+| Weissberger dengan koreksi lokasi (bawaan mode Teori) | 10,2 poin persen |
+| Mode Data kampus | 11,7 poin persen |
+| Log-distance tanpa kalibrasi (bawaan sampai versi 1.0.2) | 18,1 poin persen |
+
+Selisih Weissberger dengan mode Data kampus kecil, dan semuanya diuji di satu kampus. Lokasi lain perlu kalibrasi sendiri.
+
+## Rumus path loss dan kalibrasi
+
+Mode Teori punya sepuluh rumus: Weissberger, vegetasi ITU awal, Okumura-Hata kota dan suburban, tiga varian ITU-R P.1411, dua sinar, ruang bebas, dan log-distance. Pilihan Medan mengisi rumus, koreksi lokasi, dan sigma sekaligus. Hanya "Kampus dengan pohon" yang sudah dikalibrasi, pada jarak 25 sampai 288 m.
+
+Untuk lokasi lain, buka tab Data lapangan, pilih Kalibrasi path loss, lalu masukkan CSV pengukuran. Aplikasi mencocokkan semua rumus, mengurutkannya dari galat terkecil, dan memasang yang dipilih. Tegangan, arus TX, dan arus RX bisa diisi sendiri di bagian Energi.
 
 Setelan awal mode kampus mengikuti firmware drive test: LoRa tanpa LoRaWAN, 915 MHz satu kanal, BW 125 kHz, CR 4/5, 17 dBm, paket 32 byte, jeda 5 detik, satu node aktif.
 
@@ -24,7 +38,7 @@ Repo ini hanya memuat angka ringkasan per jarak dan SF. Data mentah, nama lokasi
 - setiap paket yang diputar ulang lewat `checkcollision()` asli mendapat status tabrakan yang sama.
 
 Yang sengaja berbeda: trafik periodik, shadowing, kanal AS923, RX window, dan ACK. LoRaSim tidak punya bagian itu.
-Energi bawaan memakai nilai LoRaSim (44 mA pada 14 dBm, 3,0 V). Pilih "Firmware node UNY" di bagian Energi untuk 60 mA dan 3,3 V.
+Energi bawaan memakai nilai LoRaSim (44 mA pada 14 dBm, 3,0 V). Pilih "Firmware node" di bagian Energi untuk 60 mA dan 3,3 V, atau "Isi sendiri" untuk modul lain. Medan "Parameter asli LoRaSim" mengembalikan path loss seperti LoRaSim.
 
 ## Memasang di Windows
 
@@ -49,7 +63,13 @@ node tools\build_web.mjs            # hasil di build/web
 node tools\build_web.mjs --rilis    # catat ukuran dan SHA256 dari dist/ setiap ada versi baru
 ```
 
-Untuk Vercel, impor repo ini dan biarkan semua pengaturan bawaannya. `vercel.json` sudah mengatur perintah build dan folder hasil. Tombol unduh mengarah ke GitHub Releases dengan tag `v1.0.2` (mengikuti nomor versi), jadi kedua file di `dist/` harus diunggah ke rilis itu tanpa mengganti namanya.
+Situs yang aktif ada di Cloudflare Workers: https://lora-campus-simulator.mochicat-app.workers.dev. Setelannya di `wrangler.jsonc`, header di `web/_headers`. Perintah ini membangun situs lalu mengunggahnya:
+
+```powershell
+npx wrangler deploy
+```
+
+Untuk Vercel, impor repo ini dan biarkan semua pengaturan bawaannya. `vercel.json` sudah mengatur perintah build dan folder hasil. Tombol unduh mengarah ke GitHub Releases dengan tag `v1.1.0` (mengikuti nomor versi), jadi kedua file di `dist/` harus diunggah ke rilis itu tanpa mengganti namanya.
 
 ## Buku panduan
 
@@ -70,6 +90,7 @@ pwsh packaging\build.ps1                          # installer ke folder dist (bu
 | Folder | Isi |
 |---|---|
 | `app/engine.py` | Mesin simulasi, turunan LoRaSim |
+| `app/propagasi.py` | Rumus path loss |
 | `app/rekomendasi.py` | SF paling hemat energi per jarak |
 | `app/campus.py`, `app/data/` | Model dan ringkasan data kampus |
 | `app/compare.py` | Perbandingan dan kalibrasi dari CSV pengukuran |
@@ -79,7 +100,7 @@ pwsh packaging\build.ps1                          # installer ke folder dist (bu
 | `android/java/` | Pembungkus Android: simpan file, cetak, tombol kembali |
 | `tools/build_campus_data.py` | Membuat ringkasan data dari paket drive test |
 
-Perubahan rumus di `app/engine.py`, `campus.py`, `scenario.py`, `rekomendasi.py`, atau `compare.py` harus ikut dibuat di `android/www/mesin.js`. Tesnya gagal kalau hasilnya berbeda. Tes ini butuh Node.js.
+Perubahan rumus di `app/engine.py`, `propagasi.py`, `campus.py`, `scenario.py`, `rekomendasi.py`, atau `compare.py` harus ikut dibuat di `android/www/mesin.js`. Tesnya gagal kalau hasilnya berbeda. Tes ini butuh Node.js.
 
 Kunci tanda tangan APK disimpan di luar repo, di `~/.lora-campus-keys`. Jangan di-commit, dan buat cadangannya: tanpa kunci itu, pembaruan tidak bisa dipasang di atas versi lama.
 

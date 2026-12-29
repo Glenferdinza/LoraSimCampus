@@ -15,7 +15,7 @@ import tempfile
 import threading
 import traceback
 
-from . import campus, compare, engine, rekomendasi, scenario
+from . import campus, compare, engine, propagasi, rekomendasi, scenario
 from .paths import APP, PANDUAN, VERSI, file_setelan, folder_hasil_baru, folder_kerja
 from .scenario import Salah
 
@@ -72,9 +72,9 @@ def data_grafik(h, cfg):
         jd = [n["jarak_m"] for n in nodes]
         a, b = min(p["d0_m"], min(jd)), max(jd) * 2.5
         d = [a + (b - a) * i / 120 for i in range(121)]
-        pl0 = h["info"][0]["pl_d0_dB"]
+        pl = engine.SimulasiP2M({**cfg, "nodes": []}, 7, 0).path_loss_mean
         out["rssi_jarak"] = {"sigma": p["sigma_shadowing_db"], "kurva": [
-            [round(x, 2), round(r["tx_power_dbm"] + gain - pl0 - 10 * p["gamma"] * math.log10(x / p["d0_m"]), 2)]
+            [round(x, 2), round(r["tx_power_dbm"] + gain - pl(x), 2)]
             for x in d]}
     else:
         lo, hi = campus.rentang()
@@ -121,7 +121,7 @@ class Api:
         d = campus.data()
         lo, hi = campus.rentang()
         return {"app": APP, "versi": VERSI, "bahasa": self._bahasa(), "config": scenario.bawaan(), "config_kampus": scenario.bawaan_kampus(),
-                "kanal": list(engine.RENCANA_KANAL), "maks_node": scenario.MAKS_NODE, "folder": folder_kerja(),
+                "kanal": list(engine.RENCANA_KANAL), "medan": propagasi.MEDAN, "maks_node": scenario.MAKS_NODE, "folder": folder_kerja(),
                 "kampus": {"lo": lo, "hi": hi, "tx": d["setelan"]["tx_dbm"], "mae": d["mae_pdr_lolo"],
                            "mae_teori": d["mae_pdr_teori"], "jarak": len({r["jarak_m"] for r in d["links"]}),
                            "baris": len(d["links"]), "paket": sum(r["paket"] for r in d["links"])}}

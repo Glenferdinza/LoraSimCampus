@@ -12,13 +12,16 @@
     ]
   },
   "radio": {
-    "rencana_kanal": "Drive test UNY (915 MHz)",
+    "rencana_kanal": "Drive test (915 MHz)",
     "kanal_mhz": [
       915.0
     ],
     "tx_power_dbm": 17,
     "payload_app_byte": 32,
     "lorawan_overhead_byte": 0
+  },
+  "energi": {
+    "tabel_arus": "firmware"
   },
   "gateway": {
     "snr_maks_db": 14.75

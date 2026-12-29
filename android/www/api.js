@@ -99,7 +99,7 @@ async function berkasEkspor({ jenis, c, H, datar }) {
 const API = {
   mulai_app() {
     const L = DATA.links, [lo, hi] = MESIN.RENTANG;
-    return { app: "LoRa Campus Simulator", versi: DATA.versi, bahasa: INGAT.baca("bahasa") === "en" ? "en" : "id", config: MESIN.bawaan(), config_kampus: MESIN.bawaanKampus(), kanal: Object.keys(MESIN.KANAL), maks_node: MESIN.MAKS_NODE,
+    return { app: "LoRa Campus Simulator", versi: DATA.versi, bahasa: INGAT.baca("bahasa") === "en" ? "en" : "id", config: MESIN.bawaan(), config_kampus: MESIN.bawaanKampus(), kanal: Object.keys(MESIN.KANAL), medan: DATA.medan, maks_node: MESIN.MAKS_NODE,
       kampus: { lo, hi, tx: L.setelan.tx_dbm, mae: L.mae_pdr_lolo, mae_teori: L.mae_pdr_teori, jarak: new Set(L.links.map(r => r.jarak_m)).size, baris: L.links.length, paket: L.links.reduce((a, r) => a + r.paket, 0) } };
   },
   simpan_bahasa(b) { INGAT.tulis("bahasa", b === "en" ? "en" : "id"); return true; },

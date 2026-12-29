@@ -5,7 +5,7 @@ const TEKS_HP = {
   id: {
     navCompare: "Bandingkan", navMore: "Lainnya", back: "Kembali", sheetOk: "Selesai", runShort: "Jalankan simulasi", toScenario: "Ke Skenario",
     nodePosHint: "Geser titik di peta, atau ketuk node di daftar untuk mengisi jaraknya.", nodeEvery: "{d} m, tiap {i} detik", nodeEdit: "Ubah {id}", less: "Kurangi {l}", more: "Tambah {l}",
-    sfTitle: "Spreading factor", sfHint: "Boleh lebih dari satu. Tiap SF disimulasikan terpisah.", sumTime: "{a} sampai {b}, {n} run", sumRadio: "{p} dBm, payload {b} byte", sumProp: "Gamma {g}, sigma {s} dB", sumPropCampus: "Dari hasil pengukuran", sumGate: "Capture {c} dB",
+    sfTitle: "Spreading factor", sfHint: "Boleh lebih dari satu. Tiap SF disimulasikan terpisah.", sumTime: "{a} sampai {b}, {n} run", sumRadio: "{p} dBm, payload {b} byte", sumProp: "{r}, sigma {s} dB", sumPropCampus: "Dari hasil pengukuran", sumGate: "Capture {c} dB",
     noResultText: "Atur skenario, lalu jalankan simulasi. Grafik dan angkanya akan tampil di sini.",
     arrived: "Paket sampai (PDR)", eShort: "Energi per paket sampai", allSf: "Semua SF", energyMj: "Energi (mJ)", full: "Angka lengkap", saveData: "Simpan data CSV", savingData: "Menyiapkan data",
     sweepTitle: "Bandingkan jumlah node", sweepText: "Lihat kapan jaringan mulai padat. Simulasi dijalankan untuk 1 sampai {n} node, unconfirmed dan confirmed.", compareEmpty: "Belum ada hasil untuk dibandingkan. Jalankan simulasi dulu.",
@@ -16,7 +16,7 @@ const TEKS_HP = {
   en: {
     navCompare: "Compare", navMore: "More", back: "Back", sheetOk: "Done", runShort: "Run simulation", toScenario: "Go to Scenario",
     nodePosHint: "Drag a point on the map, or tap a node in the list to type its distance.", nodeEvery: "{d} m, every {i} s", nodeEdit: "Edit {id}", less: "Decrease {l}", more: "Increase {l}",
-    sfTitle: "Spreading factor", sfHint: "You can choose more than one. Each SF is simulated separately.", sumTime: "{a} to {b}, {n} runs", sumRadio: "{p} dBm, payload {b} bytes", sumProp: "Gamma {g}, sigma {s} dB", sumPropCampus: "From measurements", sumGate: "Capture {c} dB",
+    sfTitle: "Spreading factor", sfHint: "You can choose more than one. Each SF is simulated separately.", sumTime: "{a} to {b}, {n} runs", sumRadio: "{p} dBm, payload {b} bytes", sumProp: "{r}, sigma {s} dB", sumPropCampus: "From measurements", sumGate: "Capture {c} dB",
     noResultText: "Set up a scenario, then run the simulation. Charts and figures will show here.",
     arrived: "Packets delivered (PDR)", eShort: "Energy per delivered packet", allSf: "All SFs", energyMj: "Energy (mJ)", full: "Full figures", saveData: "Save CSV data", savingData: "Preparing data",
     sweepTitle: "Compare node counts", sweepText: "See when the network starts to get crowded. Runs 1 to {n} nodes, unconfirmed and confirmed.", compareEmpty: "No results to compare yet. Run a simulation first.",
@@ -96,9 +96,9 @@ function lembarNode(n) {
 const barisMenu = (judul, ket, fn, attr = {}) => h("button", { class: "menu", onclick: fn, ...attr }, h("span", {}, h("b", {}, judul), ket && h("small", {}, ket)), ikon("kanan"));
 function ringkasBagian(j) {
   const c = st.cfg, s_ = c.simulasi;
-  return { secEnergy: () => t(c.energi.tabel_arus === "lorasim" ? "energyLorasim" : "energyFirmware"), secTime: () => t("sumTime", { a: s_.waktu_mulai.slice(11, 16), b: s_.jam_selesai, n: s_.jumlah_run }),
+  return { secEnergy: () => t(LABEL_ENERGI[c.energi.tabel_arus]), secTime: () => t("sumTime", { a: s_.waktu_mulai.slice(11, 16), b: s_.jam_selesai, n: s_.jumlah_run }),
     secLorawan: () => `${t(c.lorawan.mode)}, ${namaKanal(c.radio.rencana_kanal)}`, secRadio: () => t("sumRadio", { p: angka(kampus() ? st.meta.kampus.tx : angkaIsian(c.radio.tx_power_dbm)), b: c.radio.payload_app_byte }),
-    secProp: () => kampus() ? t("sumPropCampus") : t("sumProp", { g: angka(angkaIsian(c.propagasi.gamma)), s: angka(angkaIsian(c.propagasi.sigma_shadowing_db)) }), secGateway: () => t("sumGate", { c: angka(angkaIsian(c.gateway.ambang_capture_db)) }) }[j]();
+    secProp: () => kampus() ? t("sumPropCampus") : t("sumProp", { r: t("pl_" + c.propagasi.model), s: angka(angkaIsian(c.propagasi.sigma_shadowing_db)) }), secGateway: () => t("sumGate", { c: angka(angkaIsian(c.gateway.ambang_capture_db)) }) }[j]();
 }
 function isiSkenarioHp() {
   const m = st.meta.kampus, node = st.cfg.nodes;
@@ -142,7 +142,7 @@ function isiHasilHp() {
   const R = st.hasil;
   if (!R) return [h("div", { class: "kosong" }, h("h2", {}, t("noResult")), h("p", {}, t("noResultText")), h("button", { class: "btn utama", onclick: () => pindah("scenario") }, t("toScenario")))];
   const sweep = R.jenis === "sweep", c = R.config, sfs = c.simulasi.sf_list, aktif = aktifR(R), pilih = x => { st.sf = x; const y = $("isi").scrollTop; gambarIsi(); $("isi").scrollTop = y; };
-  const meta = h("p", { class: "ket" }, t("meta", { model: t(c.model === "kampus" ? "modelCampus" : "modelTheory"), mode: sweep ? t("unconfirmed") + " / " + t("confirmed") : t(c.lorawan.mode), n: sweep ? c.nodes.length : aktif.length, run: c.simulasi.jumlah_run, energi: t(c.energi.tabel_arus === "lorasim" ? "energyShortLorasim" : "energyFirmware") }), st.info && `. ${st.info}`);
+  const meta = h("p", { class: "ket" }, t("meta", { model: t(c.model === "kampus" ? "modelCampus" : "modelTheory"), mode: sweep ? t("unconfirmed") + " / " + t("confirmed") : t(c.lorawan.mode), n: sweep ? c.nodes.length : aktif.length, run: c.simulasi.jumlah_run, energi: namaEnergi(c) }), st.info && `. ${st.info}`);
   const seg = sfs.length > 1 && h("div", { class: "seg penuh lengket", role: "group", "aria-label": t("showSf") }, sfs.map(x => h("button", { "aria-pressed": String(st.sf === x), onclick: () => pilih(x) }, "SF" + x)));
   const aksi = h("div", { class: "dua-tombol" }, h("button", { class: "btn", id: "b-laporan", onclick: laporan }, t("report")), h("button", { class: "btn", id: "b-data", onclick: simpanData }, t("saveData")));
   const grafik = h("div", { class: "grafik" }, (sweep ? grafikSweep(R, st.sf) : grafikHasil(R, st.sf)).map(g => kartuGrafik(...g)));

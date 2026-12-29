@@ -1,4 +1,4 @@
-"""Model kampus: PDR, RSSI, dan SNR dari ringkasan drive test LoRa di kampus UNY.
+"""Model kampus: PDR, RSSI, dan SNR dari ringkasan drive test LoRa di sebuah kampus.
 
 Data: 26 link x 6 SF, jarak 24,7 sampai 288 m, 17 dBm, BW 125 kHz, CR 4/5, 915 MHz.
 Tidak ada nama lokasi atau koordinat di file data. Dibuat oleh tools/build_campus_data.py.

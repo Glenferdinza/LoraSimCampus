@@ -32,7 +32,7 @@ def server(tmp_path_factory):
     skenario = tmp / "lama.json"
     c = json.load(open(os.path.join(ROOT, "app", "data", "default_config.json"), encoding="utf-8"))
     c.pop("model")
-    c["nodes"][0]["id"] = "<b>UNY-01</b>"
+    c["nodes"][0]["id"] = "<b>A-01</b>"
     skenario.write_text(json.dumps(c), encoding="utf-8")
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
@@ -123,10 +123,32 @@ def test_pilihan_energi(page):
         page.wait_for_selector("text=" + {"lorasim": "3,0 V, 44 mA", "firmware": "3,3 V, 60 mA"}[v])
         page.click("role=tab[name=Skenario]")
         jalankan(page)
-        page.wait_for_selector("text=energi " + {"lorasim": "LoRaSim", "firmware": "Firmware node UNY"}[v], timeout=60000)
+        page.wait_for_selector("text=energi " + {"lorasim": "LoRaSim", "firmware": "Firmware node"}[v], timeout=60000)
         e[v] = page.locator("main table >> nth=0").locator("tbody tr >> nth=0").locator("td").all_inner_texts()
     assert (e["lorasim"][4], e["firmware"][4]) == ("8,14", "12,22")
     assert e["lorasim"][1] == e["firmware"][1]      # PDR tidak ikut berubah
+
+
+def test_rumus_dan_energi_sendiri(page):
+    assert (page.input_value("#f-medan"), page.input_value("#f-rumus"), page.input_value("#f-koreksi")) == ("kampus_pohon", "weissberger", "38,4")
+    assert not page.is_visible("#f-gamma") and not page.is_visible("#f-hTx")
+    page.select_option("#f-rumus", "hata_kota")
+    assert (page.input_value("#f-medan"), page.input_value("#f-koreksi")) == ("sendiri", "0") and page.is_visible("#f-hTx")
+    page.select_option("#f-medan", "lorasim")
+    assert page.input_value("#f-gamma") == "2,08" and not page.is_visible("#f-koreksi")
+    page.select_option("#f-medan", "kampus_pohon")
+    assert not page.is_visible("#f-iTx")
+    page.select_option("#f-energyTable", "manual")
+    page.fill("#f-vSupply", "3,7")
+    page.fill("#f-iTx", "")
+    page.click("text=Jalankan simulasi")
+    page.wait_for_selector(".status.salah")
+    assert page.get_attribute("#f-iTx", "aria-invalid") == "true"
+    page.fill("#f-iTx", "118")
+    foto(page, "1b_manual")
+    jalankan(page)
+    page.wait_for_selector("text=energi 3,7 V, 118 mA")
+    assert page.locator("main table >> nth=0").locator("tbody tr >> nth=0").locator("td").all_inner_texts()[4] == "26,94"
 
 
 def test_buku_panduan(page, server):
@@ -152,7 +174,7 @@ def test_buku_panduan(page, server):
 
 
 def test_kampus(page):
-    page.click("text=Kampus UNY")
+    page.click("text=Data kampus")
     assert page.input_value("#j-0") == "30"
     assert page.is_disabled("#f-txPower")
     assert [page.input_value("#f-" + k) for k in ("payload", "overhead")] == ["32", "0"]
@@ -227,7 +249,7 @@ def test_peta_bisa_diperluas(page):
 def test_rekomendasi_dan_label(page):
     page.wait_for_selector("#rekom tbody tr")
     assert page.locator("#rekom tbody tr").count() == 4
-    page.click("text=Kampus UNY")
+    page.click("text=Data kampus")
     page.wait_for_function("document.querySelector('#rekom td:nth-child(2)')?.textContent === '30,0'")
     foto(page, "3b_rekomendasi", True)
     assert page.evaluate("""() => { const b = [...document.querySelectorAll('#peta .node text')].map(e => e.getBoundingClientRect());
@@ -240,9 +262,9 @@ def test_banding_dan_laporan(page, server):
     page.click("role=tab[name=Perbandingan]")
     page.click("role=tab[name=Skenario]")
     jalankan(page)
-    page.click("text=Kampus UNY")
+    page.click("text=Data kampus")
     jalankan(page)
-    page.wait_for_selector("text=Kampus UNY, Unconfirmed, 1 node, 3 run")
+    page.wait_for_selector("text=Data kampus, Unconfirmed, 1 node, 3 run")
     page.click("role=tab[name=Perbandingan]")
     assert page.locator(".grafik svg").count() == 4
     assert "Daya TX (dBm)" in page.inner_text(".setelan")
@@ -264,7 +286,7 @@ def test_banding_dan_laporan(page, server):
 def test_file(page, server):
     page.click("text=Buka skenario")
     page.wait_for_selector(".toast.ada")
-    assert page.input_value(".tnode tbody tr >> nth=0 >> input[type=text] >> nth=0") == "<b>UNY-01</b>"
+    assert page.input_value(".tnode tbody tr >> nth=0 >> input[type=text] >> nth=0") == "<b>A-01</b>"
     page.click("text=Simpan skenario")
     page.wait_for_selector("text=simpan.json")
     assert json.loads((server[1] / "simpan.json").read_text(encoding="utf-8"))["model"] == "teori"
@@ -280,6 +302,9 @@ def test_lapangan(page):
     page.wait_for_selector(".grafik svg")
     page.click("text=Pilih CSV >> nth=1")
     page.wait_for_selector("text=Mode Teori sudah memakai")
+    assert page.input_value("#f-medan") == "sendiri"
+    page.click("role=button[name='Pakai Log-distance']")
+    assert page.input_value("#f-rumus") == "log_distance"
     assert abs(float(page.input_value("#f-gamma").replace(",", ".")) - 3) < 0.1
     foto(page, "8_lapangan", True)
 

@@ -136,7 +136,7 @@ def test_kembali_dan_setelan_tersimpan(buka):
     assert pg.evaluate("kembali()") is False
     nav(pg, 3); pg.tap("text=Cara menghitung")
     assert pg.evaluate("[kembali(), st.tab]") == [True, "more"] and pg.evaluate("[kembali(), st.tab]") == [True, "scenario"]
-    pg.tap("text=Kampus UNY >> nth=0")
+    pg.tap("text=Data kampus >> nth=0")
     pg.evaluate("st.cfg.nodes[0].jarak_m = 77; Object.defineProperty(document, 'hidden', {value: true}); document.dispatchEvent(new Event('visibilitychange'))")
     pg.reload(); pg.wait_for_selector("#rekom li")
     assert pg.evaluate("[st.cfg.model, st.cfg.nodes[0].jarak_m]") == ["kampus", 77]
@@ -217,7 +217,7 @@ def test_png_laporan_panduan(buka, tmp_path):
     assert (tmp_path / "a.png").read_bytes()[:4] == b"\x89PNG"
     pg.tap("#b-laporan"); pg.wait_for_selector("#cetak", state="attached")
     isi = pg.get_attribute("#cetak", "srcdoc")
-    assert "98,75" in isi and "<svg" in isi
+    assert "99,16" in isi and "<svg" in isi
     pg.tap("#b-panduan")
     assert pg.locator("#panduan h3").count() == 12
     pg.wait_for_function("[...document.querySelectorAll('#panduan img')].length === 3 && [...document.querySelectorAll('#panduan img')].every(i => i.complete && i.naturalWidth)")
@@ -249,7 +249,7 @@ def test_muat_dan_mudah_disentuh(buka, lebar):
             assert pg.evaluate(UKUR) == [], (bahasa, tab)
             assert pg.evaluate("document.getElementById('judul').scrollWidth <= document.getElementById('judul').clientWidth")
         pg.evaluate("pindah('scenario')")
-        pg.tap("text=" + ("Kampus UNY" if bahasa == "Indonesia" else "UNY campus") + " >> nth=0")
+        pg.tap("text=" + ("Data kampus" if bahasa == "Indonesia" else "Campus data") + " >> nth=0")
         assert pg.evaluate(UKUR) == []
         for b in ("secLorawan", "secTime", "secProp"):
             pg.tap("#b-" + b)

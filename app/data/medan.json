@@ -1,0 +1,8 @@
+[
+  {"id": "kampus_pohon", "model": "weissberger", "koreksi_db": 38.4, "sigma_shadowing_db": 13.5},
+  {"id": "terbuka", "model": "p1411_los", "koreksi_db": 0, "sigma_shadowing_db": 5.1},
+  {"id": "vegetasi", "model": "weissberger", "koreksi_db": 0, "sigma_shadowing_db": 6},
+  {"id": "perumahan", "model": "p1411_perumahan", "koreksi_db": 0, "sigma_shadowing_db": 3.1},
+  {"id": "gedung", "model": "p1411_gedung", "koreksi_db": 0, "sigma_shadowing_db": 7.6},
+  {"id": "lorasim", "model": "log_distance", "gamma": 2.08, "pl_d0_db": 94.09, "sigma_shadowing_db": 0}
+]

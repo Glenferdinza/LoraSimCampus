@@ -1,0 +1,13 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  // Hanya file statis, tanpa kode Worker
+  "name": "lora-campus-simulator",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "build": { "command": "node tools/build_web.mjs" },
+  "assets": {
+    "directory": "./build/web",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  }
+}
