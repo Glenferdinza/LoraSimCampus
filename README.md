@@ -63,13 +63,19 @@ node tools\build_web.mjs            # hasil di build/web
 node tools\build_web.mjs --rilis    # catat ukuran dan SHA256 dari dist/ setiap ada versi baru
 ```
 
-Situs yang aktif ada di Cloudflare Workers: https://lora-campus-simulator.mochicat-app.workers.dev. Setelannya di `wrangler.jsonc`, header di `web/_headers`. Perintah ini membangun situs lalu mengunggahnya:
+Situs utama: https://lorasimcampus.vercel.app. Vercel membangun dan menerbitkannya sendiri setiap ada push ke `main`, dengan setelan di `vercel.json`.
+
+Cadangannya di Cloudflare Workers: https://lora-campus-simulator.mochicat-app.workers.dev. Setelannya di `wrangler.jsonc`, header di `web/_headers`. Cadangan ini tidak ikut berubah saat push, jadi jalankan perintah ini setiap ada versi baru:
 
 ```powershell
 npx wrangler deploy
 ```
 
-Untuk Vercel, impor repo ini dan biarkan semua pengaturan bawaannya. `vercel.json` sudah mengatur perintah build dan folder hasil. Tombol unduh mengarah ke GitHub Releases dengan tag `v1.1.0` (mengikuti nomor versi), jadi kedua file di `dist/` harus diunggah ke rilis itu tanpa mengganti namanya.
+Tombol unduh mengarah ke GitHub Releases dengan tag sesuai nomor versi, misalnya `v1.1.0`. Supaya tombolnya tidak rusak saat Vercel memperbarui situs, urutan merilis versi baru:
+
+1. Push commit versi baru ke branch lain, bukan `main`.
+2. Buat rilis di GitHub dengan tag dari branch itu, lalu unggah file `.exe` dan `.apk` dari `dist/` tanpa mengganti namanya.
+3. Gabungkan branch itu ke `main`.
 
 ## Buku panduan
 
