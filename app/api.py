@@ -120,25 +120,42 @@ class Api:
     def mulai_app(self):
         d = campus.data()
         lo, hi = campus.rentang()
-        return {"app": APP, "versi": VERSI, "bahasa": self._bahasa(), "config": scenario.bawaan(), "config_kampus": scenario.bawaan_kampus(),
+        return {"app": APP, "versi": VERSI, "bahasa": self._bahasa(), "tema": self._tema(), "config": scenario.bawaan(), "config_kampus": scenario.bawaan_kampus(),
                 "kanal": list(engine.RENCANA_KANAL), "medan": propagasi.MEDAN, "maks_node": scenario.MAKS_NODE, "folder": folder_kerja(),
                 "kampus": {"lo": lo, "hi": hi, "tx": d["setelan"]["tx_dbm"], "mae": d["mae_pdr_lolo"],
                            "mae_teori": d["mae_pdr_teori"], "jarak": len({r["jarak_m"] for r in d["links"]}),
                            "baris": len(d["links"]), "paket": sum(r["paket"] for r in d["links"])}}
 
-    def _bahasa(self):
+    @staticmethod
+    def _setelan():
         try:
             with open(file_setelan(), encoding="utf-8") as f:
-                return "en" if json.load(f).get("bahasa") == "en" else "id"
-        except (OSError, ValueError, AttributeError):
-            return "id"
+                d = json.load(f)
+            return d if isinstance(d, dict) else {}
+        except (OSError, ValueError):
+            return {}
+
+    def _ubah_setelan(self, **isi):
+        os.makedirs(os.path.dirname(file_setelan()), exist_ok=True)
+        d = {**self._setelan(), **isi}
+        with open(file_setelan(), "w", encoding="utf-8") as f:
+            json.dump(d, f)
+        return True
+
+    def _bahasa(self):
+        return "en" if self._setelan().get("bahasa") == "en" else "id"
+
+    def _tema(self):
+        v = self._setelan().get("tema")
+        return v if v in ("terang", "gelap") else "sistem"
 
     @aman
     def simpan_bahasa(self, b):
-        os.makedirs(os.path.dirname(file_setelan()), exist_ok=True)
-        with open(file_setelan(), "w", encoding="utf-8") as f:
-            json.dump({"bahasa": "en" if b == "en" else "id"}, f)
-        return True
+        return self._ubah_setelan(bahasa="en" if b == "en" else "id")
+
+    @aman
+    def simpan_tema(self, v):
+        return self._ubah_setelan(tema=v if v in ("terang", "gelap") else "sistem")
 
     # ---- simulasi
     @aman

@@ -47,6 +47,7 @@ tulis("index.html", halaman(T.id, { kampus, rilis, versi, ukuran, cerita, akar: 
 tulis("en/index.html", halaman(T.en, { kampus, rilis, versi, ukuran, cerita, akar: "../" }));
 cpSync(p("web/font"), join(out, "font"), { recursive: true });
 for (const f of ["web.css", "gerak.js", "ikon.svg", "_headers"]) copyFileSync(p("web", f), join(out, f));
+copyFileSync(p("app/ui/tema.js"), join(out, "tema.js"));
 cpSync(p("web/gambar"), join(out, "gambar"), { recursive: true, filter: f => !f.endsWith(".json") });
 
 /* Simulator: tampilan dari app/ui atau android/www, mesin dan API dari android/www */
@@ -55,7 +56,7 @@ cpSync(p("app/ui"), sim, { recursive: true });
 cpSync(p("android/www"), hp, { recursive: true });
 for (const b of ["id", "en"]) copyFileSync(p(`app/data/panduan_${b}.pdf`), join(sim, `panduan_${b}.pdf`));
 for (const f of ["mesin.js", "api.js"]) copyFileSync(p("android/www", f), join(sim, f));
-for (const f of ["i18n.js", "charts.js", "inti.js"]) copyFileSync(p("app/ui", f), join(hp, f));
+for (const f of ["tema.js", "i18n.js", "charts.js", "inti.js"]) copyFileSync(p("app/ui", f), join(hp, f));
 for (const d of ["simulator", "simulator/hp"]) { tulis(d + "/data.js", data); copyFileSync(p("web/browser.js"), join(out, d, "browser.js")); }
 
 const ganti = (s, a, b) => { if (s.split(a).length !== 2) throw new Error("Harus ada tepat satu: " + a); return s.replace(a, () => b); };
@@ -68,6 +69,7 @@ const kepala = (syarat, tujuan, akar) => `<link rel="icon" href="${akar}ikon.svg
 const skrip = f => `<script src="${f}"></script>`;
 
 let a = teks("app/ui/index.html");
+a = ganti(a, " data-tunggu", "");      // di browser pilihan temanya langsung terbaca dari localStorage
 a = ganti(a, '<link rel="stylesheet" href="style.css">', '<link rel="stylesheet" href="style.css">\n' + kepala(true, "hp/", "../"));
 a = ganti(a, skrip("i18n.js"), ["data.js", "mesin.js", "api.js", "i18n.js"].map(skrip).join("\n"));
 a = ganti(a, skrip("app.js"), [skrip("app.js"), skrip("browser.js")].join("\n"));

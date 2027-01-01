@@ -1,11 +1,20 @@
 :root {
   --latar: #f2f6fa; --muka: #fff; --garis: #d8e1ea; --garis-kuat: #9fb0c1;
-  --teks: #172433; --teks2: #52617a; --biru: #1757ac; --biru-tua: #0f4a96; --biru-muda: #e4effb;
+  --teks: #172433; --teks2: #52617a; --biru: #1757ac; --biru-muda: #e4effb;
   --salah: #b3261e; --salah-muda: #fdeceb;
+  --isi: #1757ac; --isi-tua: #0f4a96; --apung: #172433; --apung-aksi: #9dc8f7; --baca: #000; color-scheme: light;
   font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   color: var(--teks); background: var(--latar);
 }
+/* --isi: latar tombol dengan teks putih. --biru: teks dan garis. Di tema gelap keduanya berbeda supaya tetap terbaca. */
+:root[data-tema=gelap] {
+  --latar: #10171f; --muka: #18212b; --garis: #2a3643; --garis-kuat: #64778b;
+  --teks: #e6ecf2; --teks2: #a7b4c2; --biru: #7db4f5; --biru-muda: #20354e;
+  --salah: #ff9a92; --salah-muda: #43211f;
+  --isi: #2068c6; --isi-tua: #1757ac; --apung: #3a4b5d; --apung-aksi: #b6d5f8; --baca: #e6ecf2; color-scheme: dark;
+}
 * { box-sizing: border-box; }
+[data-tunggu] body { visibility: hidden; }
 html, body { height: 100%; margin: 0; }
 body { display: flex; flex-direction: column; overflow: hidden; }
 h1, h2, h3, p { margin: 0; }
@@ -28,8 +37,8 @@ button, input, select { font: inherit; color: inherit; }
 .btn { border: 1px solid var(--garis-kuat); background: var(--muka); border-radius: 8px; min-height: 34px; padding: 5px 12px; cursor: pointer; white-space: nowrap; }
 .btn:hover:not(:disabled) { background: var(--biru-muda); border-color: var(--biru); }
 .btn:disabled { opacity: .5; cursor: default; }
-.btn.utama { background: var(--biru); border-color: var(--biru); color: #fff; font-weight: 600; }
-.btn.utama:hover:not(:disabled) { background: var(--biru-tua); }
+.btn.utama { background: var(--isi); border-color: var(--isi); color: #fff; font-weight: 600; }
+.btn.utama:hover:not(:disabled) { background: var(--isi-tua); }
 .btn.tipis { border-color: transparent; background: none; color: var(--biru); padding: 4px 8px; min-height: 28px; }
 .btn.tipis:hover:not(:disabled) { background: var(--biru-muda); border-color: transparent; }
 
@@ -37,7 +46,7 @@ button, input, select { font: inherit; color: inherit; }
 .seg button { border: 0; background: none; padding: 5px 12px; min-height: 32px; cursor: pointer; }
 .seg button + button { border-left: 1px solid var(--garis); }
 .seg button:hover { background: var(--biru-muda); }
-.seg button[aria-pressed=true] { background: var(--biru); color: #fff; font-weight: 600; }
+.seg button[aria-pressed=true] { background: var(--isi); color: #fff; font-weight: 600; }
 .seg button:focus-visible { outline-offset: -3px; }
 .seg button[aria-pressed=true]:focus-visible { outline-color: #fff; }
 .seg.penuh { display: flex; }
@@ -120,11 +129,11 @@ th { white-space: nowrap; }
 .pilihan { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 24px; }
 .pilihan p { color: var(--teks2); margin: 6px 0 12px; }
 
-.tip { position: fixed; z-index: 9; pointer-events: none; opacity: 0; background: var(--teks); color: #fff; border-radius: 6px; padding: 6px 10px; font-size: 12px; white-space: pre; font-variant-numeric: tabular-nums; }
+.tip { position: fixed; z-index: 9; pointer-events: none; opacity: 0; background: var(--apung); color: #fff; border-radius: 6px; padding: 6px 10px; font-size: 12px; white-space: pre; font-variant-numeric: tabular-nums; }
 .tip.ada { opacity: 1; }
-.toast { position: fixed; right: 24px; bottom: 24px; z-index: 10; background: var(--teks); color: #fff; padding: 10px 14px; border-radius: 8px; display: flex; gap: 14px; align-items: center; max-width: 480px; visibility: hidden; overflow-wrap: anywhere; }
+.toast { position: fixed; right: 24px; bottom: 24px; z-index: 10; background: var(--apung); color: #fff; padding: 10px 14px; border-radius: 8px; display: flex; gap: 14px; align-items: center; max-width: 480px; visibility: hidden; overflow-wrap: anywhere; }
 .toast.ada { visibility: visible; }
-.toast button { background: none; border: 0; color: #9dc8f7; font-weight: 600; cursor: pointer; padding: 4px; }
+.toast button { background: none; border: 0; color: var(--apung-aksi); font-weight: 600; cursor: pointer; padding: 4px; }
 
 @media (max-width: 1240px) {
   .skenario { grid-template-columns: 1fr; }
@@ -136,7 +145,10 @@ th { white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 .tanya { width: 34px; padding: 0; font-weight: 650; }
-.panduan { width: min(1080px, calc(100vw - 48px)); height: calc(100vh - 48px); max-height: none; padding: 0; border: 1px solid var(--garis); border-radius: 10px; color: #000; background: var(--muka); overflow: hidden; }
+#b-tema { display: grid; place-items: center; }
+#b-tema svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+:root:not([data-tema=gelap]) #b-tema .matahari, [data-tema=gelap] #b-tema .bulan { display: none; }
+.panduan { width: min(1080px, calc(100vw - 48px)); height: calc(100vh - 48px); max-height: none; padding: 0; border: 1px solid var(--garis); border-radius: 10px; color: var(--baca); background: var(--muka); overflow: hidden; }
 .panduan[open] { display: flex; flex-direction: column; }
 .panduan::backdrop { background: rgb(0 0 0 / .4); }
 .panduan .atas { flex: none; display: flex; align-items: center; gap: 8px; padding: 12px 16px 12px 24px; border-bottom: 1px solid var(--garis); }
@@ -159,9 +171,9 @@ th { white-space: nowrap; }
 .baca img { width: 100%; height: auto; display: block; border: 1px solid var(--garis); }
 .baca figcaption { margin-top: 6px; }
 .baca .gulir { margin: 0 0 18px; }
-.baca th, .baca td { text-align: left; vertical-align: top; white-space: normal; font-size: 16px; color: #000; border: 1px solid #000; padding: 6px 10px; }
+.baca th, .baca td { text-align: left; vertical-align: top; white-space: normal; font-size: 16px; color: var(--baca); border: 1px solid var(--baca); padding: 6px 10px; }
 .baca .pendek { white-space: nowrap; }
-.baca tr:last-child td { border-bottom: 1px solid #000; }
+.baca tr:last-child td { border-bottom: 1px solid var(--baca); }
 @media (max-width: 1100px) {
   .bar { gap: 8px; padding: 0 12px 0 16px; }
   .bar h1 { font-size: 15px; }

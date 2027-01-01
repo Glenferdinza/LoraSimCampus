@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <color name="biru">#1757AC</color>
+  <color name="malam">#18212B</color>
   <style name="Tema" parent="@android:style/Theme.Material.Light.NoActionBar">
     <item name="android:windowBackground">@android:color/white</item>
     <item name="android:statusBarColor">@android:color/white</item>

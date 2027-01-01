@@ -1,10 +1,21 @@
 /* Grafik SVG kecil tanpa pustaka luar. Semua gaya ditulis sebagai atribut supaya ekspor PNG sama dengan layar. */
 let W = 470, H = 280;       // versi HP memakai ukuran lebih sempit supaya huruf di grafik tetap terbaca
-const INK = "#172433", INK2 = "#52617a", GRID = "#e4eaf0", AXIS = "#9fb0c1";
+/* Warna grafik per tema. Di layar nilainya dari variabel CSS, jadi ganti tema tidak perlu menggambar ulang.
+   PNG dan laporan selalu memakai yang terang supaya bisa dicetak. SF berurutan: satu warna, makin tinggi makin jauh dari latar. */
+const WARNA_GRAFIK = {
+  terang: { ink: "#172433", ink2: "#52617a", grid: "#e4eaf0", axis: "#9fb0c1", muka: "#fff", mati: "#b7c2cd", cincin: "#cbd6e1", area: "#e4effb",
+    n1: "#257de0", n2: "#f47230", n3: "#00b894", n4: "#f2a600", n5: "#ee7fac", n6: "#008a17", n7: "#6a4ce2", n8: "#ec4647",
+    sf7: "#84b9f3", sf8: "#519ced", sf9: "#257de0", sf10: "#1b64be", sf11: "#0f4a96", sf12: "#0a2c5c", rendah: "#172433", tinggi: "#fff" },
+  gelap: { ink: "#e6ecf2", ink2: "#a7b4c2", grid: "#2a3643", axis: "#64778b", muka: "#18212b", mati: "#4d5c6b", cincin: "#33414f", area: "#20354e",
+    n1: "#338ced", n2: "#e76624", n3: "#00a888", n4: "#d28e05", n5: "#e24d8b", n6: "#0aac23", n7: "#9887ef", n8: "#eb6263",
+    sf7: "#1757ac", sf8: "#2370cd", sf9: "#338ced", sf10: "#6aabf1", sf11: "#9dc8f7", sf12: "#cce3fd", rendah: "#fff", tinggi: "#10171f" },
+};
+const gayaGrafik = tema => Object.entries(WARNA_GRAFIK[tema]).map(([k, v]) => `--g-${k}:${v}`).join(";");
+document.head.append(Object.assign(document.createElement("style"), { textContent: `:root{${gayaGrafik("terang")}}:root[data-tema=gelap]{${gayaGrafik("gelap")}}` }));
+const INK = "var(--g-ink)", INK2 = "var(--g-ink2)", GRID = "var(--g-grid)", AXIS = "var(--g-axis)", MUKA = "var(--g-muka)";
 const FONT = '"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif';
-const WARNA = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"];
-// SF berurutan, jadi memakai satu warna dari terang ke gelap
-const RAMP_SF = { 7: "#84b9f3", 8: "#519ced", 9: "#257de0", 10: "#1b64be", 11: "#0f4a96", 12: "#0a2c5c" };
+const WARNA = [1, 2, 3, 4, 5, 6, 7, 8].map(i => `var(--g-n${i})`);
+const RAMP_SF = Object.fromEntries([7, 8, 9, 10, 11, 12].map(x => [x, `var(--g-sf${x})`]));
 
 function s(tag, attr = {}, ...anak) {
   const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
@@ -60,7 +71,7 @@ function bingkai({ x, y, judul, xlabel, legenda = [], fmt }) {
   leg.forEach(l => {
     const yy = 12 + l.baris * 20, g = s("g");
     if (l.jenis === "garis") g.append(s("line", { x1: l.x, x2: l.x + 18, y1: yy, y2: yy, stroke: l.warna, "stroke-width": 2, "stroke-dasharray": l.putus }));
-    else if (l.jenis === "ring") g.append(s("circle", { cx: l.x + 9, cy: yy, r: 4, fill: "#fff", stroke: l.warna, "stroke-width": 1.5 }));
+    else if (l.jenis === "ring") g.append(s("circle", { cx: l.x + 9, cy: yy, r: 4, fill: MUKA, stroke: l.warna, "stroke-width": 1.5 }));
     else if (l.jenis === "titik") g.append(s("circle", { cx: l.x + 9, cy: yy, r: 5, fill: l.warna }));
     else g.append(s("rect", { x: l.x + 4, y: yy - 5, width: 10, height: 10, rx: 2, fill: l.warna }));
     g.append(teks(l.x + 24, yy + 4, l.nama));
@@ -131,7 +142,7 @@ function gGaris({ judul, seri, label, xlabel, fmt, xfmt, xticks, nol, titik, mak
     f.svg.append(s("path", { d: "M" + r.titik.map(a => `${f.px(a[0]).toFixed(1)} ${f.py(a[1]).toFixed(1)}`).join("L"), fill: "none", stroke: r.warna, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
     if (titik) r.titik.forEach(a => {
       if (a[2]) f.svg.append(galatBar(f, f.px(a[0]), Math.max(lo, a[1] - a[2]), Math.min(klip, a[1] + a[2])));
-      f.svg.append(s("circle", { cx: f.px(a[0]), cy: f.py(a[1]), r: 5, fill: r.warna, stroke: "#fff", "stroke-width": 2 }));
+      f.svg.append(s("circle", { cx: f.px(a[0]), cy: f.py(a[1]), r: 5, fill: r.warna, stroke: MUKA, "stroke-width": 2 }));
     });
   });
   const garis = s("line", { y1: f.T, y2: f.B, stroke: AXIS, visibility: "hidden" });
@@ -163,10 +174,10 @@ function gJarak({ judul, kurva, pita, ukurTitik = [], simTitik, namaKurva, namaU
   if (pita) f.svg.append(s("path", { d: "M" + jalur(kurva.map(a => [a[0], a[1] + pita])) + "L" + jalur(kurva.map(a => [a[0], a[1] - pita]).reverse()) + "Z", fill: INK2, opacity: 0.12 }));
   if (tampilBatas) f.svg.append(s("line", { x1: f.L, x2: f.R, y1: f.py(batas.v), y2: f.py(batas.v), stroke: INK2, "stroke-width": 1.5, "stroke-dasharray": "6 4" }));
   f.svg.append(s("path", { d: "M" + jalur(kurva), fill: "none", stroke: INK2, "stroke-width": 2 }));
-  ukurTitik.forEach(a => f.svg.append(beriTip(s("circle", { cx: f.px(a[0]), cy: f.py(a[1]), r: 4, fill: "#fff", stroke: AXIS, "stroke-width": 1.5 }), `${namaUkur}\n${fmt(a[0], 1)} m: ${fmt(a[1], 1)}`)));
+  ukurTitik.forEach(a => f.svg.append(beriTip(s("circle", { cx: f.px(a[0]), cy: f.py(a[1]), r: 4, fill: MUKA, stroke: AXIS, "stroke-width": 1.5 }), `${namaUkur}\n${fmt(a[0], 1)} m: ${fmt(a[1], 1)}`)));
   simTitik.forEach(a => {
     const g = s("g"); if (a.sd) g.append(galatBar(f, f.px(a.x), Math.max(lo, a.y - a.sd), Math.min(klip, a.y + a.sd)));
-    g.append(s("circle", { cx: f.px(a.x), cy: f.py(a.y), r: 6, fill: a.warna, stroke: "#fff", "stroke-width": 2 }));
+    g.append(s("circle", { cx: f.px(a.x), cy: f.py(a.y), r: 6, fill: a.warna, stroke: MUKA, "stroke-width": 2 }));
     f.svg.append(beriTip(g, `${a.nama}, ${namaSim}\n${fmt(a.x, 1)} m: ${fmt(a.y, 1)}${a.sd ? " ± " + fmt(a.sd, 1) : ""}`));
   });
   return f.svg;
@@ -195,7 +206,7 @@ function gPasang({ judul, cats, seri, label, fmt }) {
   cats.forEach((c, i) => seri.forEach((r, j) => {
     const x = f.px(i) + (j - 0.5) * 20;
     f.svg.append(beriTip(s("g", {}, r.sd[i] ? galatBar(f, x, r.v[i] - r.sd[i], r.v[i] + r.sd[i]) : null,
-      s("circle", { cx: x, cy: f.py(r.v[i]), r: 6, fill: r.warna, stroke: "#fff", "stroke-width": 2 })), `${c}, ${r.nama}\n${fmt(r.v[i], 2)} ± ${fmt(r.sd[i] || 0, 2)}`));
+      s("circle", { cx: x, cy: f.py(r.v[i]), r: 6, fill: r.warna, stroke: MUKA, "stroke-width": 2 })), `${c}, ${r.nama}\n${fmt(r.v[i], 2)} ± ${fmt(r.sd[i] || 0, 2)}`));
   }));
   return f.svg;
 }
@@ -205,8 +216,8 @@ function gPita({ judul, pita, xlabel, kosong, fmt }) {
   const a = pita[0].a, b = pita.at(-1).b, px = v => 1 + (Math.log(v) - Math.log(a)) / (Math.log(b) - Math.log(a)) * (W - 2);
   const svg = s("svg", { viewBox: `0 0 ${W} 66`, role: "img", "aria-label": judul, "font-family": FONT });
   pita.forEach(p => {
-    const x = px(p.a), w = px(p.b) - x, nama = p.sf ? "SF" + p.sf : kosong, g = s("g", {}, s("rect", { x, y: 2, width: Math.max(1, w - 1), height: 26, fill: p.sf ? RAMP_SF[p.sf] : "#e4eaf0" }));
-    if (ukur(nama) + 6 < w) g.append(teks(x + w / 2, 19, nama, { "text-anchor": "middle", fill: p.sf > 8 ? "#fff" : INK }));
+    const x = px(p.a), w = px(p.b) - x, nama = p.sf ? "SF" + p.sf : kosong, g = s("g", {}, s("rect", { x, y: 2, width: Math.max(1, w - 1), height: 26, fill: p.sf ? RAMP_SF[p.sf] : GRID }));
+    if (ukur(nama) + 6 < w) g.append(teks(x + w / 2, 19, nama, { "text-anchor": "middle", fill: !p.sf ? INK : p.sf > 8 ? "var(--g-tinggi)" : "var(--g-rendah)" }));
     svg.append(beriTip(g, `${nama}\n${fmt(p.a, 0)} - ${fmt(p.b, 0)} m`));
   });
   let akhir = -99;
@@ -225,8 +236,8 @@ function gPita({ judul, pita, xlabel, kosong, fmt }) {
 async function kePng(svg, judul) {
   const [, , w, h] = svg.getAttribute("viewBox").split(" ").map(Number), k = svg.cloneNode(true), g = s("g", { transform: "translate(16 44)" });
   g.append(...k.childNodes);
-  const luar = s("svg", { width: w + 32, height: h + 60, viewBox: `0 0 ${w + 32} ${h + 60}`, "font-family": FONT },
-    s("rect", { width: "100%", height: "100%", fill: "#fff" }), teks(16, 28, judul, { fill: INK, "font-size": 16, "font-weight": 600 }), g);
+  const luar = s("svg", { width: w + 32, height: h + 60, viewBox: `0 0 ${w + 32} ${h + 60}`, "font-family": FONT, style: gayaGrafik("terang") },
+    s("rect", { width: "100%", height: "100%", fill: MUKA }), teks(16, 28, judul, { fill: INK, "font-size": 16, "font-weight": 600 }), g);
   const img = new Image();
   img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(luar));
   await img.decode();

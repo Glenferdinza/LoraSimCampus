@@ -163,11 +163,25 @@ def test_tanpa_javascript(browser, situs):
 
 
 def test_tiga_warna():
-    """Situs hanya memakai putih, tinta, dan biru (tinta dan putih boleh ditipiskan)."""
+    """Situs hanya memakai putih, tinta, dan biru (tinta dan putih boleh ditipiskan). Mode gelap menambah biru terang dan satu latar."""
     for f in ("web.css", "gerak.js", "halaman.mjs", "ilustrasi.mjs"):
         s = open(os.path.join(ROOT, "web", f), encoding="utf-8").read()
-        assert {w.lower() for w in re.findall(r"#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b(?=[\s;\"'),])", s)} <= {"#fff", "#ffffff", "#14202e", "#1757ac"}, f
-        assert set(re.findall(r"rgb\((\d+ \d+ \d+)", s)) <= {"255 255 255", "20 32 46", "23 87 172"}, f
+        assert {w.lower() for w in re.findall(r"#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b(?=[\s;\"'),])", s)} <= {"#fff", "#ffffff", "#14202e", "#1757ac"} | ({"#7db4f5", "#1e2d3f"} if f == "web.css" else set()), f
+        assert set(re.findall(r"rgb\((\d+ \d+ \d+)", s)) <= {"255 255 255"}, f
+
+
+@pytest.mark.parametrize("lebar", [320, 1280])
+def test_mode_gelap(buka, lebar):
+    """Tombolnya muat, gambarnya ikut berganti, dan pilihannya terbawa ke simulator."""
+    pg, g = buka("", lebar), "ponsel" if lebar < 700 else "jendela"
+    assert pg.is_visible("img.%s.siang" % g) and not pg.is_visible("img.%s.malam" % g)
+    pg.click("#b-tema")
+    assert pg.evaluate("getComputedStyle(document.documentElement).backgroundColor") == "rgb(20, 32, 46)"
+    assert pg.is_visible("img.%s.malam" % g) and not pg.is_visible("img.%s.siang" % g) and pg.get_attribute("#b-tema", "aria-label") == "Ganti ke mode terang"
+    assert pg.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    pg.goto(pg.url.split("#")[0] + "simulator/")
+    pg.wait_for_selector("#rekom tbody tr, #rekom li")
+    assert pg.evaluate("document.documentElement.dataset.tema") == "gelap"
 
 
 def test_tautan(buka, situs):
@@ -280,8 +294,9 @@ CONTOH = """() => {
 
 
 @pytest.mark.skipif(not os.environ.get("GAMBAR"), reason="hanya untuk memperbarui gambar situs")
+@pytest.mark.parametrize("tema", ["terang", "gelap"])
 @pytest.mark.parametrize("b", ["id", "en"])
-def test_gambar(buka, b):
+def test_gambar(buka, b, tema):
     """Semua gambar situs berasal dari aplikasinya sendiri, dengan skenario contoh di atas."""
     from PIL import Image
     tujuan = os.path.join(ROOT, "web", "gambar")
@@ -290,10 +305,12 @@ def test_gambar(buka, b):
 
     def simpan(nama, gambar, skala):
         g = (gambar if isinstance(gambar, Image.Image) else Image.open(io.BytesIO(gambar))).convert("RGB")
-        g.save(os.path.join(tujuan, "%s_%s.webp" % (nama, b)), quality=86, method=6)
-        ukuran["%s_%s.webp" % (nama, b)] = [round(g.width / skala), round(g.height / skala)]
+        f = "%s_%s%s.webp" % (nama, b, "_gelap" if tema == "gelap" else "")
+        g.save(os.path.join(tujuan, f), quality=86, method=6)
+        ukuran[f] = [round(g.width / skala), round(g.height / skala)]
 
     pg = buka("simulator/?lang=" + b, 1280, 800, 2)
+    pg.evaluate("v => TEMA.simpan(v)", tema)
     pg.wait_for_selector("#rekom svg")
     pg.evaluate(CONTOH)
     pg.wait_for_function("document.querySelectorAll('#rekom tbody tr').length === 4 && document.querySelector('#rekom').innerText.includes('270')")
@@ -302,6 +319,7 @@ def test_gambar(buka, b):
     pg.mouse.move(5, 795)
     simpan("desktop", pg.screenshot(), 2)
     hp = buka("simulator/?lang=" + b, 360, 720, 2)
+    hp.evaluate("v => TEMA.simpan(v)", tema)
     hp.wait_for_selector("#rekom li")
     hp.evaluate(CONTOH)
     hp.tap("#jalan .btn")

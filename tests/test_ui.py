@@ -271,6 +271,30 @@ def test_radius_tertahan_dan_angka_ribuan(page):
         ["2,7", "2.7", "0.125", "1000", "1000", "1000,5", "12.34"], ["2.7", "1000", "1000.5", "1.000", "0,125"]]
 
 
+def test_mode_gelap(page, server):
+    tema = lambda: page.evaluate("document.documentElement.dataset.tema")      # noqa: E731
+    warna = lambda: page.evaluate("getComputedStyle(document.querySelector('#peta text')).fill")      # noqa: E731
+    assert tema() == "terang" and not page.evaluate("'tunggu' in document.documentElement.dataset")
+    terang = warna()
+    page.click("#bahasa >> text=EN")
+    page.click("#b-tema")
+    assert tema() == "gelap" and warna() != terang and page.get_attribute("#b-tema", "aria-label") == "Switch to light mode"
+    foto(page, "3d_gelap")
+    page.reload()                                       # pilihan dibaca lagi dari file setelan, bahasa tidak ikut hilang
+    page.wait_for_selector("#form section")
+    assert tema() == "gelap" and page.evaluate("st.lang") == "en"
+    png = page.evaluate("""async () => { const i = new Image(); i.src = await kePng(document.querySelector('#peta'), 'x'); await i.decode();
+        const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); return [...g.getImageData(3, 3, 1, 1).data]; }""")
+    assert png == [255, 255, 255, 255] and "--g-ink:#172433" in page.evaluate("GAYA_LAPORAN")
+    page.set_viewport_size({"width": 1000, "height": 640})
+    assert page.evaluate("document.querySelector('.bar').scrollWidth") <= 1000
+    page.click("#b-tema")
+    page.click("#bahasa >> text=ID")
+    assert tema() == "terang" and page.evaluate("TEMA.pilihan") == "sistem"      # sama dengan perangkat, jadi ikut perangkat lagi
+    page.emulate_media(color_scheme="dark")
+    page.wait_for_function("document.documentElement.dataset.tema === 'gelap'")
+
+
 def test_rekomendasi_dan_label(page):
     page.wait_for_selector("#rekom tbody tr")
     assert page.locator("#rekom tbody tr").count() == 4

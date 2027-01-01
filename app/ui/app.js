@@ -123,8 +123,11 @@ function gambarSemua() {
   document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
   $("bahasa").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === st.lang)));
   for (const a of ["title", "aria-label"]) $("b-panduan").setAttribute(a, t("handbook"));
-  gambarTab(); gambarForm(); gambarJalan(); gambarIsi();
+  namaTema(); gambarTab(); gambarForm(); gambarJalan(); gambarIsi();
 }
+function namaTema() { for (const a of ["title", "aria-label"]) $("b-tema").setAttribute(a, t(TEMA.gelap() ? "themeToLight" : "themeToDark")); }
+addEventListener("tema", namaTema);
+$("b-tema").addEventListener("click", () => { const v = TEMA.balik(); if (!window.apiLokal) api("simpan_tema", v); });   // versi browser sudah menyimpannya sendiri
 $("bahasa").addEventListener("click", ev => { const l = ev.target.dataset.lang; if (!l) return; st.lang = l; st.info = null; api("simpan_bahasa", l); gambarSemua(); });
 $("simpan").addEventListener("click", async () => { const r = await api("simpan_skenario", st.cfg); if (!r.ok) tampilGalat(r); else if (r.data) toast(t("saved", { p: r.data })); });
 $("buka").addEventListener("click", async () => {
@@ -137,6 +140,7 @@ $("buka").addEventListener("click", async () => {
 
 async function awal() {
   const r = await api("mulai_app");
+  TEMA.pakai(r.data?.tema);
   if (!r.ok) { document.body.textContent = pesanGalat(r); return; }
   st.meta = r.data; st.lang = r.data.bahasa; st.cfg = structuredClone(r.data.config);
   paskan(); gambarSemua();

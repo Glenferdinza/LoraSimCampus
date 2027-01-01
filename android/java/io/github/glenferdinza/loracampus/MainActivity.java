@@ -47,6 +47,7 @@ public class MainActivity extends Activity {
     private static final String ASAL = "https://appassets.androidplatform.net/";
     private static final int PILIH = 1, SIMPAN = 2;
 
+    private FrameLayout akar;
     private WebView web, webCetak;
     private ValueCallback<Uri[]> tungguFile;
     private String nama, mime, idSimpan;
@@ -58,8 +59,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         web = new WebView(this);
-        FrameLayout akar = new FrameLayout(this);
-        akar.setBackgroundColor(Color.WHITE);
+        akar = new FrameLayout(this);
         akar.addView(web);
         if (Build.VERSION.SDK_INT >= 30) {      // Android 15 menggambar aplikasi sampai ke balik bar sistem
             getWindow().setDecorFitsSystemWindows(false);
@@ -70,10 +70,8 @@ public class MainActivity extends Activity {
             });
         }
         setContentView(akar);
-        if (Build.VERSION.SDK_INT >= 30) {      // ikon jam dan baterai gelap di atas latar putih
-            int terang = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-            getWindow().getInsetsController().setSystemBarsAppearance(terang, terang);
-        }
+        String tema = getPreferences(MODE_PRIVATE).getString("tema", "sistem");
+        warnaBar("gelap".equals(tema) || (!"terang".equals(tema) && sistemGelap(getResources().getConfiguration())));
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -135,6 +133,26 @@ public class MainActivity extends Activity {
         }
     }
 
+    private static boolean sistemGelap(Configuration c) {
+        return (c.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    /** Latar dan bar sistem mengikuti tema halaman. Ikon jam dan baterai gelap di tema terang, putih di tema gelap. */
+    @SuppressWarnings("deprecation")
+    private void warnaBar(boolean gelap) {
+        int w = gelap ? 0xFF18212B : Color.WHITE;
+        akar.setBackgroundColor(w);
+        web.setBackgroundColor(w);
+        getWindow().setStatusBarColor(w);
+        getWindow().setNavigationBarColor(w);
+        if (Build.VERSION.SDK_INT >= 30) {
+            int terang = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            getWindow().getInsetsController().setSystemBarsAppearance(gelap ? 0 : terang, terang);
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(gelap ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        }
+    }
+
     /** Ikuti ukuran huruf di setelan HP. Di atas 130% beberapa tabel tidak muat, jadi dibatasi. */
     private void ukuranHuruf(Configuration c) {
         web.getSettings().setTextZoom(Math.round(100 * Math.max(0.85f, Math.min(c.fontScale, 1.3f))));
@@ -144,6 +162,7 @@ public class MainActivity extends Activity {
     public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
         ukuranHuruf(c);
+        web.evaluateJavascript("window.TEMA && TEMA.pasang()", null);      // mode gelap HP bisa berganti saat aplikasi terbuka
     }
 
     /** localStorage ditulis ke disk belakangan dan bisa hilang kalau aplikasi dimatikan, jadi setelan disimpan di sini. */
@@ -250,6 +269,16 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String ingatan(String kunci) {
             return getPreferences(MODE_PRIVATE).getString(kunci, null);
+        }
+
+        @JavascriptInterface
+        public boolean gelap() {
+            return sistemGelap(getResources().getConfiguration());
+        }
+
+        @JavascriptInterface
+        public void bar(boolean gelap) {
+            runOnUiThread(() -> warnaBar(gelap));
         }
 
         @JavascriptInterface

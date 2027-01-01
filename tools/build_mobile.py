@@ -24,7 +24,7 @@ def data_js():
 def main(tujuan=os.path.join(ROOT, "build", "www")):
     shutil.rmtree(tujuan, ignore_errors=True)
     shutil.copytree(os.path.join(ROOT, "android", "www"), tujuan)
-    for f in ("i18n.js", "charts.js", "inti.js"):
+    for f in ("tema.js", "i18n.js", "charts.js", "inti.js"):
         shutil.copy(os.path.join(ROOT, "app", "ui", f), tujuan)
     with open(os.path.join(tujuan, "data.js"), "w", encoding="utf-8", newline="\n") as f:
         f.write(data_js())

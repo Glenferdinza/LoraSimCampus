@@ -221,8 +221,8 @@ function gambarPeta() {
   const svg = $("peta"), C = 200, k = 178 / st.radius, { lo, hi } = st.meta.kampus, isi = [];
   if (!svg) return;
   const fokus = document.activeElement?.dataset?.i;
-  if (kampus()) isi.push(s("path", { "fill-rule": "evenodd", fill: "#e4effb", d: [Math.min(hi * k, 260), lo * k].map(r => `M${C - r} ${C}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`).join("") }));
-  for (let i = 1; i <= 4; i++) { const r = 178 * i / 4; isi.push(s("circle", { cx: C, cy: C, r, fill: "none", stroke: "#cbd6e1" }), teks(C + 4, C - r - 3, angka(st.radius * i / 4) + " m", { "font-size": hurufPeta - 1 })); }
+  if (kampus()) isi.push(s("path", { "fill-rule": "evenodd", fill: "var(--g-area)", d: [Math.min(hi * k, 260), lo * k].map(r => `M${C - r} ${C}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`).join("") }));
+  for (let i = 1; i <= 4; i++) { const r = 178 * i / 4; isi.push(s("circle", { cx: C, cy: C, r, fill: "none", stroke: "var(--g-cincin)" }), teks(C + 4, C - r - 3, angka(st.radius * i / 4) + " m", { "font-size": hurufPeta - 1 })); }
   const petak = [[C - 26, C + 10, 52, 16], [C - 8, C - 8, 16, 16]], letak = {};      // ruang yang sudah terpakai
   const xy = st.cfg.nodes.map(n => { const d = jarak(n) * k, a = n.sudut_deg * Math.PI / 180; return [C + d * Math.cos(a), C - d * Math.sin(a)]; });
   xy.forEach(([x, y]) => petak.push([x - 10, y - 10, 20, 20]));
@@ -235,12 +235,12 @@ function gambarPeta() {
     for (const c of calon) { const q = tumpuk(c); if (q < m) { m = q; p = c; } if (!q) break; }
     letak[i] = [p[0] + w / 2, p[1] + hurufPeta]; petak.push([p[0], p[1], w, hurufPeta + 4]);
   });
-  const simpul = [], halo = { "font-size": hurufPeta, fill: INK, stroke: "#fff", "stroke-width": 3, "paint-order": "stroke" };
+  const simpul = [], halo = { "font-size": hurufPeta, fill: INK, stroke: MUKA, "stroke-width": 3, "paint-order": "stroke" };
   st.cfg.nodes.forEach((n, i) => {
-    const d = jarak(n) * k, a = n.sudut_deg * Math.PI / 180, x = C + d * Math.cos(a), y = C - d * Math.sin(a), w = n.aktif ? WARNA[i] : "#b7c2cd";
+    const d = jarak(n) * k, a = n.sudut_deg * Math.PI / 180, x = C + d * Math.cos(a), y = C - d * Math.sin(a), w = n.aktif ? WARNA[i] : "var(--g-mati)";
     isi.push(s("line", { x1: C, y1: C, x2: x, y2: y, stroke: w, "stroke-width": 1.5 }));
     const g = s("g", { class: "node", tabindex: 0, role: "button", "data-i": i, "aria-label": t("nodeAria", { id: n.id, d: angka(jarak(n), 1) }) },
-      s("circle", { cx: x, cy: y, r: 20, fill: "transparent" }), s("circle", { class: "cincin", cx: x, cy: y, r: 10, fill: w, stroke: "#fff", "stroke-width": 2 }),
+      s("circle", { cx: x, cy: y, r: 20, fill: "transparent" }), s("circle", { class: "cincin", cx: x, cy: y, r: 10, fill: w, stroke: MUKA, "stroke-width": 2 }),
       teks(...letak[i], `${n.id}, ${angka(jarak(n), 1)} m`, { "text-anchor": "middle", ...halo }));
     simpul.push(g);
   });
@@ -429,7 +429,7 @@ function isiBanding() {
 }
 
 /* ---------- laporan ---------- */
-const GAYA_LAPORAN = `@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font:10pt/1.45 "Segoe UI",system-ui,sans-serif;color:#172433;max-width:182mm;margin:0 auto}
+const GAYA_LAPORAN = `:root{${gayaGrafik("terang")}}@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font:10pt/1.45 "Segoe UI",system-ui,sans-serif;color:#172433;max-width:182mm;margin:0 auto}
 h1{font-size:17pt;margin:0}h2{font-size:12pt;margin:18px 0 6px;break-after:avoid}h3{font-size:10pt;margin:14px 0 4px;break-after:avoid}p{margin:0 0 6px}.sub,.ket{color:#52617a}
 table{border-collapse:collapse;width:100%;font-size:8pt;margin-bottom:8px}th,td{padding:3px 5px;text-align:right;border-bottom:1px solid #d8e1ea;vertical-align:bottom}td{font-variant-numeric:tabular-nums;white-space:nowrap}.setelan td{white-space:normal}th{color:#52617a}.kiri{text-align:left}tr{break-inside:avoid}
 .grafik{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}figure{margin:0;break-inside:avoid}figcaption{font-weight:600;font-size:9pt;margin-bottom:2px}svg{width:100%;height:auto;display:block}`;

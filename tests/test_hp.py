@@ -115,6 +115,38 @@ def test_radius_tertahan_dan_angka_ribuan(buka):
     assert pg.evaluate("st.radius") == 3000 and pg.input_value("#rad") == "3.000"
 
 
+def test_mode_gelap(buka):
+    pg = buka()
+    tema = lambda: pg.evaluate("document.documentElement.dataset.tema")      # noqa: E731
+    pg.emulate_media(color_scheme="dark")
+    pg.wait_for_function("document.documentElement.dataset.tema === 'gelap'")
+    nav(pg, 3)
+    assert pg.get_attribute("#tema [data-v=sistem]", "aria-pressed") == "true"
+    pg.tap("#tema [data-v=terang]")
+    assert tema() == "terang" and pg.get_attribute("meta[name=theme-color]", "content") == "#ffffff"
+    pg.tap("#tema [data-v=gelap]")
+    pg.emulate_media(color_scheme="light")
+    pg.reload()
+    pg.wait_for_selector("#rekom li")
+    assert tema() == "gelap" and pg.get_attribute("meta[name=theme-color]", "content") == "#18212b"
+
+
+def test_tema_lewat_android(browser, alamat):
+    """Jembatan di MainActivity: pilihan disimpan di aplikasi, dan bar sistem ikut berganti."""
+    c = browser.new_context()
+    c.add_init_script("""const d = {}; window.bar_ = []; window.sistem_ = true;
+        window.Android = { ingatan: k => d[k] ?? null, ingat: (k, v) => { d[k] = v; }, gelap: () => window.sistem_, bar: g => window.bar_.push(g) };""")
+    pg = c.new_page()
+    pg.goto(alamat)
+    pg.wait_for_selector("#rekom li")
+    assert pg.evaluate("[document.documentElement.dataset.tema, bar_.at(-1)]") == ["gelap", True]
+    pg.evaluate("TEMA.simpan('terang')")
+    assert pg.evaluate("[document.documentElement.dataset.tema, bar_.at(-1), Android.ingatan('tema')]") == ["terang", False, "terang"]
+    pg.evaluate("TEMA.simpan('sistem'); sistem_ = false; TEMA.pasang()")      # dipanggil onConfigurationChanged
+    assert pg.evaluate("bar_.at(-1)") is False
+    c.close()
+
+
 def test_lembar_node_isian_salah(buka):
     pg = buka()
     pg.tap(".node-baris >> nth=1")

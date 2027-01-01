@@ -13,7 +13,12 @@ const maju = e => { const r = e.getBoundingClientRect(); return batas(-r.top / M
 const kotak = $("#cerita"), kanvas = $("#adegan"), c = kanvas.getContext("2d"), teks = $$(".babak"), papan = $("#papan"), kolom = $(".kolom"), babakan = $(".babakan");
 const isi = Object.fromEntries(["pdr", "jarak", "sf", "udara", "energi", "ketpdr"].map(k => [k, $("#n-" + k)]));
 const paket100 = $$("#seratus i"), urut = paket100.map((_, i) => (i * 37 + 11) % 100);   // urutan acak tetap, supaya yang hilang tersebar
-const N = teks.length, BIRU = "#1757ac", tinta = k => `rgb(20 32 46 / ${k})`;
+const N = teks.length;
+/* Kanvas tidak mengenal variabel CSS, jadi warnanya dibaca ulang saat tema berganti */
+let T, B, L;
+const bacaWarna = () => { const g = getComputedStyle(document.documentElement), v = k => g.getPropertyValue(k).trim(); T = v("--t"); B = v("--b"); L = v("--latar"); };
+const tinta = k => `rgb(${T} / ${k})`, biru = k => `rgb(${B} / ${k})`;
+bacaWarna();
 let W = 0, H = 0, R = 0, px = 0, py = 0, q = 0, paket = [], gema = [], lalu = 0, berikut = [0, 0, 0, 0], tampak = true, bingkai = 0, hp = false;
 
 /* Keadaan di posisi gulir q: antara babak i dan i + 1 */
@@ -46,7 +51,7 @@ function lapis(s, dalam, luar, k) {
   c.save(); c.globalAlpha = k; c.beginPath(); c.arc(px, py, luar * s, 0, 7); if (dalam) { c.moveTo(px + dalam * s, py); c.arc(px, py, dalam * s, 0, 7); } c.clip("evenodd"); c.translate(px, py); c.scale(s, s);
   c.strokeStyle = tinta(.06); c.lineWidth = 7; c.lineJoin = "round"; for (const j of JALAN) { c.beginPath(); j.forEach(p => c.lineTo(...p)); c.stroke(); }
   c.fillStyle = tinta(.09); c.strokeStyle = tinta(.2); c.lineWidth = 1 / s; for (const g of GEDUNG) { c.beginPath(); c.rect(...g); c.fill(); c.stroke(); }
-  c.fillStyle = "rgb(23 87 172 / .16)"; for (const [x, y, r] of POHON) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+  c.fillStyle = biru(.16); for (const [x, y, r] of POHON) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
   c.restore();
 }
 function gambar(o) {
@@ -54,26 +59,26 @@ function gambar(o) {
   c.font = '500 13px "Schibsted Grotesk", sans-serif';
   for (let d = 50; d <= 250; d += 50) {
     const r = d * o.skala, k = pudar(r), rapat = 50 * o.skala < 42 && d % 100; if (r > R * 1.02) break;   // cincin rapat: labelnya selang-seling
-    c.strokeStyle = tinta(.2 * k); c.lineWidth = 1; c.beginPath(); c.arc(px, py, r, 0, 7); c.fillStyle = `rgb(23 87 172 / ${.05 * k})`; c.fill(); c.stroke(); if (rapat) continue;
-    c.lineJoin = "round"; c.lineWidth = 5; c.strokeStyle = `rgb(255 255 255 / ${k})`; c.strokeText(d + " m", px, py + r); c.fillStyle = tinta(.72 * k); c.fillText(d + " m", px, py + r);
+    c.strokeStyle = tinta(.2 * k); c.lineWidth = 1; c.beginPath(); c.arc(px, py, r, 0, 7); c.fillStyle = biru(.05 * k); c.fill(); c.stroke(); if (rapat) continue;
+    c.lineJoin = "round"; c.lineWidth = 5; c.strokeStyle = L; c.globalAlpha = k; c.strokeText(d + " m", px, py + r); c.globalAlpha = 1; c.fillStyle = tinta(.72 * k); c.fillText(d + " m", px, py + r);
   }
   const ns = nodes(o);
   for (const n of ns) { c.strokeStyle = tinta(.28 * n.s); c.lineWidth = 1; c.beginPath(); c.moveTo(px, py); c.lineTo(n.x, n.y); c.stroke(); }
   for (const g of gema) {                                              // sampai: cincin di gateway. Tabrakan: silang tebal
     const f = g.umur / g.lama;
-    if (g.jenis === "sampai") { c.strokeStyle = `rgb(23 87 172 / ${.7 * (1 - f)})`; c.lineWidth = 2; c.beginPath(); c.arc(px, py, campur(11, 30, 1 - (1 - f) ** 3), 0, 7); c.stroke(); }
+    if (g.jenis === "sampai") { c.strokeStyle = biru(.7 * (1 - f)); c.lineWidth = 2; c.beginPath(); c.arc(px, py, campur(11, 30, 1 - (1 - f) ** 3), 0, 7); c.stroke(); }
     else { const s = g.jenis === "tabrak" ? 7 : 4; c.strokeStyle = tinta(1 - f * f); c.lineWidth = g.jenis === "tabrak" ? 3 : 1.75; c.beginPath(); c.moveTo(g.x - s, g.y - s); c.lineTo(g.x + s, g.y + s); c.moveTo(g.x + s, g.y - s); c.lineTo(g.x - s, g.y + s); c.stroke(); }
   }
   for (const m of paket) {                                             // panjang garis mengikuti lama paket di udara
     const n = ns[m.k]; if (!n) continue; const a = Math.max(0, m.t - m.ekor), b = Math.min(1, m.t);
-    c.strokeStyle = BIRU; c.lineWidth = 3.5; c.beginPath(); c.moveTo(campur(n.x, px, a), campur(n.y, py, a)); c.lineTo(campur(n.x, px, b), campur(n.y, py, b)); c.stroke();
+    c.strokeStyle = biru(1); c.lineWidth = 3.5; c.beginPath(); c.moveTo(campur(n.x, px, a), campur(n.y, py, a)); c.lineTo(campur(n.x, px, b), campur(n.y, py, b)); c.stroke();
   }
-  c.fillStyle = BIRU; c.beginPath(); c.arc(px, py, 9, 0, 7); c.fill();
-  c.fillStyle = "#fff"; c.beginPath(); c.arc(px, py, 3, 0, 7); c.fill();
+  c.fillStyle = biru(1); c.beginPath(); c.arc(px, py, 9, 0, 7); c.fill();
+  c.fillStyle = L; c.beginPath(); c.arc(px, py, 3, 0, 7); c.fill();
   c.font = '600 14px "Schibsted Grotesk", sans-serif';
-  const label = (s, x, y, k = 1) => { c.lineJoin = "round"; c.lineWidth = 5; c.strokeStyle = `rgb(255 255 255 / ${k})`; c.strokeText(s, x, y); c.fillStyle = tinta(k); c.fillText(s, x, y); };
+  const label = (s, x, y, k = 1) => { c.lineJoin = "round"; c.lineWidth = 5; c.strokeStyle = L; c.globalAlpha = k; c.strokeText(s, x, y); c.globalAlpha = 1; c.fillStyle = tinta(k); c.fillText(s, x, y); };
   label("Gateway", px, py - 23);
-  ns.forEach((n, k) => { const s = 7 * n.s; c.fillStyle = "#14202e"; c.fillRect(n.x - s, n.y - s, s * 2, s * 2); const nama = (!hp && R > 170 ? `Node ${k + 1}, ` : "") + Math.round(n.d) + " m", bawah = n.y > py;
+  ns.forEach((n, k) => { const s = 7 * n.s; c.fillStyle = tinta(1); c.fillRect(n.x - s, n.y - s, s * 2, s * 2); const nama = (!hp && R > 170 ? `Node ${k + 1}, ` : "") + Math.round(n.d) + " m", bawah = n.y > py;
     if (bawah && n.x > px) { c.textAlign = "left"; label(nama, n.x + 14, n.y, n.s); c.textAlign = "center"; } else label(nama, n.x, n.y + (bawah ? 21 : -21), n.s); });
 }
 function kirim(o, k) {
@@ -172,5 +177,9 @@ function ukur() {
 }
 addEventListener("scroll", minta, { passive: true }); addEventListener("resize", ukur);
 document.addEventListener("visibilitychange", mulai);
+const tombolTema = $("#b-tema"), namaTema = () => { for (const a of ["title", "aria-label"]) tombolTema.setAttribute(a, TEMA.gelap() ? tombolTema.dataset.terang : tombolTema.dataset.gelap); };
+tombolTema.addEventListener("click", () => TEMA.balik());
+addEventListener("tema", () => { namaTema(); bacaWarna(); gambar(keadaan()); });
+namaTema();
 ukur(); document.fonts?.ready.then(ukur);
 })();

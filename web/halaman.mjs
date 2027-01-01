@@ -14,7 +14,7 @@ const LOGO_GITHUB = '<svg viewBox="0 0 16 16" width="26" height="26" aria-hidden
 export function halaman(T, { kampus, rilis, versi, akar, ukuran, cerita }) {
   const lokal = T.lang === "id" ? "id-ID" : "en-US", angka = (v, d = 1) => v.toLocaleString(lokal, { maximumFractionDigits: d }), satu = v => v.toLocaleString(lokal, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const unduh = f => `${REPO}/releases/download/v${versi}/${f.nama}`, mb = f => `${angka(f.byte / 1e6)} MB`, sim = `${akar}simulator/?lang=${T.lang}`;
-  const gambar = (k, alt, kelas = "") => { const f = `${k}_${T.lang}.webp`, [w, t] = ukuran[f]; return `<img${kelas && ` class="${kelas}"`} src="${akar}gambar/${f}" width="${w}" height="${t}" alt="${esc(alt)}" loading="lazy">`; };
+  const gambar = (k, alt, kelas) => ["siang", "malam"].map(w_ => { const f = `${k}_${T.lang}${w_ === "malam" ? "_gelap" : ""}.webp`, [w, t] = ukuran[f]; return `<img class="${kelas} ${w_}" src="${akar}gambar/${f}" width="${w}" height="${t}" alt="${esc(alt)}" loading="lazy">`; }).join("");
   const langkah = a => `<ol>${a.map(s => `<li>${esc(s)}</li>`).join("")}</ol>`;
   const baris = (nama, info, url, tombol, f) => `<li><strong>${nama}</strong><p>${info}${f ? `<small>${T.versi} ${versi}, ${mb(f)}</small>` : ""}</p><a class="btn putih" href="${url}">${tombol}</a></li>`;
   const galat = (nama, v, k) => `<div class="galat ${k}"><span>${nama}</span><b>${angka(v)}</b><i style="width:${v / 20 * 100}%"></i></div>`;
@@ -48,7 +48,8 @@ export function halaman(T, { kampus, rilis, versi, akar, ukuran, cerita }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LoRa Campus Simulator</title>
 <meta name="description" content="${esc(T.deskripsi)}">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#ffffff" data-terang="#ffffff" data-gelap="#14202e">
+<script src="${akar}tema.js"></script>
 <link rel="icon" href="${akar}ikon.svg" type="image/svg+xml">
 <link rel="preload" href="${akar}font/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${akar}web.css">
@@ -59,6 +60,7 @@ export function halaman(T, { kampus, rilis, versi, akar, ukuran, cerita }) {
   <a class="merek" href="./">LoRa Campus<span> Simulator</span></a>
   <nav><a href="#fitur">${T.navFitur}</a><a href="#ukur">${T.navModel}</a><a href="#uji">${T.navUji}</a><a href="#unduh">${T.navUnduh}</a></nav>
   <a class="bahasa" href="${T.lain}" lang="${T.lainLang}" hreflang="${T.lainLang}">${T.lainNama}</a>
+  <button class="tema" id="b-tema" type="button" data-gelap="${esc(T.keGelap)}" data-terang="${esc(T.keTerang)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="bulan" d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/><path class="matahari" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
 </div></header>
 <main>
 <section class="cerita" id="cerita"><div class="panggung">
