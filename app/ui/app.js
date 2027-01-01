@@ -50,7 +50,7 @@ function tampilGalat(r) {
 /* ---------- isi tab ---------- */
 function isiSkenario() {
   const m = st.meta.kampus, node = st.cfg.nodes;
-  const ubah = (n, k) => ev => { n[k] = ev.target.value; ev.target.removeAttribute("aria-invalid"); st.galat = null; gambarJalan(); gambarPeta(); };
+  const ubah = (n, k) => ev => { n[k] = k === "id" ? ev.target.value : tanpaRibuan(ev.target.value); ev.target.removeAttribute("aria-invalid"); st.galat = null; gambarJalan(); gambarPeta(); };
   const salah = (n, i, k) => {
     const g = st.galat; if (!g) return null;
     if (k === "jarak_m" && g.kode === "jarak_kampus" && g.param.node === n.id) return "true";
@@ -73,14 +73,14 @@ function isiSkenario() {
     node.push({ id: "Node " + k, aktif: true, jarak_m: a.jarak_m, sudut_deg: (a.sudut_deg + 40) % 360, interval_s: a.interval_s, rssi_ref: null });
     gambarIsi(); gambarJalan();
   };
-  const rad = h("input", { type: "text", id: "rad", inputmode: "decimal", onchange: ev => { const v = parseFloat(ev.target.value.replace(",", ".")); if (v > 0) st.radius = Math.min(MAKS_M, Math.max(v, terjauh())); ev.target.value = angka(st.radius); gambarPeta(); } });
+  const rad = h("input", { type: "text", id: "rad", inputmode: "decimal", onchange: ketikRadius });
   const inTarget = h("input", { type: "text", id: "f-target", inputmode: "decimal", oninput: ev => { st.target = ev.target.value; jadwalRekom(); } });
   inTarget.value = st.target;
   return [
     h("div", { class: "kepala" }, h("div", {}, h("h2", {}, t("nodePos")), h("p", { class: "sub" }, t("nodePosHint")))),
     kampus() && h("p", { class: "catatan" }, t("campusNote", { jarak: m.jarak, paket: angka(m.paket), mae: angka(m.mae, 1), maeT: angka(m.mae_teori, 1) })),
     h("div", { class: "skenario" },
-      h("div", { class: "kartu" }, buatPeta(), h("div", { class: "atur" }, h("label", { for: "rad" }, t("mapRadius")), h("button", { class: "btn", id: "r-min", "aria-label": t("smaller"), onclick: () => setRadius(geserRadius(-1)) }, "\u2212"), rad, h("button", { class: "btn", id: "r-plus", "aria-label": t("larger"), onclick: () => setRadius(geserRadius(1)) }, "+"), h("button", { class: "btn", onclick: () => { paskan(); gambarPeta(); } }, t("fit")))),
+      h("div", { class: "kartu" }, buatPeta(), h("div", { class: "atur" }, h("label", { for: "rad" }, t("mapRadius")), h("button", { class: "btn", id: "r-min", "aria-label": t("smaller"), onclick: kecilkanPeta }, "\u2212"), rad, h("button", { class: "btn", id: "r-plus", "aria-label": t("larger"), onclick: () => setRadius(geserRadius(1)) }, "+"), h("button", { class: "btn", onclick: () => { paskan(); gambarPeta(); } }, t("fit")))),
       h("div", {}, h("div", { class: "kartu" }, h("div", { class: "gulir" }, h("table", { class: "tnode" },
         h("thead", {}, h("tr", {}, ["active", "name", "distance", "interval"].map(k => h("th", {}, t(k))), h("th", {}))),
         h("tbody", {}, node.map((n, i) => h("tr", {}, h("td", {}, h("span", { style: "display:flex;align-items:center;gap:8px" }, cek(n, i), h("i", { class: "titik", style: "margin:0;background:" + WARNA[i] }))),

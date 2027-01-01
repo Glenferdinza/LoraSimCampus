@@ -75,7 +75,7 @@ function lembarBagian(j) {
 }
 const angkaIsian = v => parseFloat(String(v).replace(",", "."));
 function isianLangkah(n, kunci, label, langkah, id) {
-  const g = st.galat, salah = g && (g.param.field === label || (label === "distance" && g.kode === "jarak_kampus")), e = h("input", { type: "text", inputmode: "decimal", id, maxlength: 10, "aria-invalid": salah && "true", "aria-describedby": salah && id + "-k", oninput: ev => { n[kunci] = ev.target.value; } });
+  const g = st.galat, salah = g && (g.param.field === label || (label === "distance" && g.kode === "jarak_kampus")), e = h("input", { type: "text", inputmode: "decimal", id, maxlength: 10, "aria-invalid": salah && "true", "aria-describedby": salah && id + "-k", oninput: ev => { n[kunci] = tanpaRibuan(ev.target.value); } });
   const tulis = () => { e.value = typeof n[kunci] === "number" ? n[kunci].toLocaleString(lokal(), { useGrouping: false }) : n[kunci]; };
   const geser = arah => () => { const v = angkaIsian(n[kunci]) || 0, l = langkah(arah < 0 ? v - 1e-9 : v); n[kunci] = Math.max(l, Math.round((arah > 0 ? Math.floor(v / l + 1e-9) + 1 : Math.ceil(v / l - 1e-9) - 1) * l * 10) / 10); tulis(); };
   tulis();
@@ -107,14 +107,14 @@ function isiSkenarioHp() {
     const a = node.at(-1), n = { id: "Node " + k, aktif: true, jarak_m: a.jarak_m, sudut_deg: (a.sudut_deg + 40) % 360, interval_s: a.interval_s, rssi_ref: null };
     node.push(n); gambarIsi(); lembarNode(n);
   };
-  const rad = h("input", { type: "text", id: "rad", inputmode: "decimal", "aria-label": t("mapRadius"), onchange: ev => { const v = angkaIsian(ev.target.value); if (v > 0) st.radius = Math.min(MAKS_M, Math.max(v, terjauh())); ev.target.value = angka(st.radius); gambarPeta(); } });
+  const rad = h("input", { type: "text", id: "rad", inputmode: "decimal", "aria-label": t("mapRadius"), onchange: ketikRadius });
   const target = h("input", { type: "text", id: "f-target", inputmode: "decimal", oninput: ev => { st.target = ev.target.value; jadwalRekom(); } }); target.value = st.target;
   const saklar = n => { const e = h("input", { type: "checkbox", role: "switch", "aria-label": `${t("active")} ${n.id}`, onchange: ev => { n.aktif = ev.target.checked; st.galat = null; gambarJalan(); gambarPeta(); } }); e.checked = n.aktif; return h("label", { class: "saklar" }, e); };
   return [
     h("div", { class: "seg penuh", role: "group", "aria-label": t("model") }, [["teori", "modelTheory"], ["kampus", "modelCampus"]].map(([v, k]) => h("button", { type: "button", "aria-pressed": String(st.cfg.model === v), onclick: () => gantiModel(v) }, t(k)))),
     h("p", { class: "ket bawah" }, t(kampus() ? "modelCampusHint" : "modelTheoryHint", { lo: angka(m.lo), hi: angka(m.hi) })),
     h("section", { class: "kartu" }, h("h2", {}, t("nodePos")), h("p", { class: "ket" }, t("nodePosHint")), buatPeta(),
-      h("div", { class: "atur" }, h("label", { for: "rad" }, t("mapRadius")), h("button", { class: "btn", id: "r-min", "aria-label": t("smaller"), onclick: () => setRadius(geserRadius(-1)) }, "\u2212"), rad, h("button", { class: "btn", id: "r-plus", "aria-label": t("larger"), onclick: () => setRadius(geserRadius(1)) }, "+")),
+      h("div", { class: "atur" }, h("label", { for: "rad" }, t("mapRadius")), h("button", { class: "btn", id: "r-min", "aria-label": t("smaller"), onclick: kecilkanPeta }, "\u2212"), rad, h("button", { class: "btn", id: "r-plus", "aria-label": t("larger"), onclick: () => setRadius(geserRadius(1)) }, "+")),
       h("ul", { class: "daftar" }, node.map((n, i) => h("li", {}, h("button", { class: "node-baris", "aria-label": t("nodeEdit", { id: n.id }), onclick: () => lembarNode(n) }, h("i", { class: "titik", style: "background:" + WARNA[i] }), h("span", {}, h("b", {}, n.id), h("small", { id: "nj-" + i }, t("nodeEvery", { d: angka(jarak(n), 1), i: angka(angkaIsian(n.interval_s)) })))), saklar(n)))),
       h("button", { class: "btn lebar", disabled: node.length >= st.meta.maks_node, onclick: tambah }, t("addNode"))),
     h("section", { class: "kartu" }, kolom(["sfTitle", "sf"]), h("p", { class: "ket" }, t("sfHint"))),

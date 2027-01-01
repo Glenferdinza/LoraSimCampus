@@ -100,6 +100,21 @@ def test_geser_node_dan_gulir(buka):
     assert pg.evaluate("st.cfg.nodes[0].jarak_m") < 4
 
 
+def test_radius_tertahan_dan_angka_ribuan(buka):
+    pg = buka()
+    pg.click(".node-baris >> nth=1")
+    pg.fill("#n-jarak", "1.500")
+    pg.click("#lembar .btn.utama")
+    assert pg.evaluate("jarak(st.cfg.nodes[1])") == 1500 and pg.input_value("#rad") == "2.000"
+    pg.click("#r-min")
+    assert "Node 2 ada di 1.500,0 m" in pg.inner_text(".toast")
+    if os.environ.get("SHOTS"):
+        pg.screenshot(path=os.path.join(os.environ["SHOTS"], "hp_radius_tertahan.png"))
+    pg.fill("#rad", "3.000")
+    pg.press("#rad", "Tab")
+    assert pg.evaluate("st.radius") == 3000 and pg.input_value("#rad") == "3.000"
+
+
 def test_lembar_node_isian_salah(buka):
     pg = buka()
     pg.tap(".node-baris >> nth=1")

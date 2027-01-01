@@ -246,6 +246,31 @@ def test_peta_bisa_diperluas(page):
     assert page.input_value("#rad") == "4.000" and page.locator("[data-i='1'] .cincin").bounding_box()["x"] > m["x"]
 
 
+def test_radius_tertahan_dan_angka_ribuan(page):
+    page.fill("#j-1", "32.375,4")
+    page.keyboard.press("Tab")
+    assert page.evaluate("jarak(st.cfg.nodes[1])") == 32375.4 and page.input_value("#rad") == "40.000"
+    page.click("#r-min")
+    assert "Node 2 ada di 32.375,4 m" in page.inner_text(".toast") and page.input_value("#rad") == "40.000"
+    page.fill("#rad", "10")
+    page.keyboard.press("Tab")
+    assert page.input_value("#rad") == "32.375,4" and "Node 2" in page.inner_text(".toast")
+    foto(page, "3c_radius_tertahan")
+    page.fill("#j-1", "4")
+    page.fill("#rad", "1.000")
+    page.keyboard.press("Tab")
+    assert page.input_value("#rad") == "1.000" and page.evaluate("st.radius") == 1000
+    page.fill("#rad", "2,5")      # di bawah node terjauh (4 m)
+    page.keyboard.press("Tab")
+    assert page.input_value("#rad") == "4"
+    page.fill("#rad", "10")
+    page.keyboard.press("Tab")
+    assert page.input_value("#rad") == "10"
+    assert page.evaluate("""() => { const c = v => tanpaRibuan(v), a = ["2,7", "2.7", "0.125", "1000", "1.000", "1.000,5", "12.34"].map(c);
+        st.lang = "en"; const b = ["2.7", "1,000", "1,000.5", "1.000", "0,125"].map(c); st.lang = "id"; return [a, b]; }""") == [
+        ["2,7", "2.7", "0.125", "1000", "1000", "1000,5", "12.34"], ["2.7", "1000", "1000.5", "1.000", "0,125"]]
+
+
 def test_rekomendasi_dan_label(page):
     page.wait_for_selector("#rekom tbody tr")
     assert page.locator("#rekom tbody tr").count() == 4

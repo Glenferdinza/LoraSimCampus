@@ -42,6 +42,11 @@ function pesanGalat(r) {
 }
 
 let toastT;
+// "1.000" (Indonesia) dan "1,000" (Inggris) jadi "1000". Koma atau titik desimal dibiarkan.
+function tanpaRibuan(v) {
+  const s = String(v).trim();
+  return st.lang === "id" ? (/^[1-9]\d{0,2}(\.\d{3})+(,\d*)?$/.test(s) ? s.replaceAll(".", "") : s) : (/^[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(s) ? s.replaceAll(",", "") : s);
+}
 function toast(isi, aksi) {
   const e = $("toast");
   e.replaceChildren(h("span", {}, isi), aksi ? h("button", { onclick: () => { e.classList.remove("ada"); aksi.fn(); } }, aksi.nama) : "");
@@ -199,6 +204,18 @@ function geserRadius(arah) {
   return arah > 0 ? deret.find(r => r > st.radius * 1.001) : deret.findLast(r => r < st.radius * 0.999 && r >= terjauh());
 }
 function setRadius(r) { if (r) st.radius = r; gambarPeta(); }
+// Peta tidak bisa lebih kecil dari node terjauh. Sebut nodenya supaya jelas apa yang menahan.
+function kabariTertahan() {
+  const n = st.cfg.nodes.find(n => jarak(n) === terjauh());
+  toast(t("radiusHeld", { id: n.id, d: angka(jarak(n), 1) }));
+}
+function kecilkanPeta() { const r = geserRadius(-1); r ? setRadius(r) : kabariTertahan(); }
+function ketikRadius(ev) {
+  const v = parseFloat(tanpaRibuan(ev.target.value).replace(",", "."));
+  if (v > 0) { st.radius = Math.min(MAKS_M, Math.max(v, terjauh())); if (v < terjauh()) kabariTertahan(); }
+  ev.target.value = angka(st.radius);
+  gambarPeta();
+}
 let hurufPeta = 12;      // versi HP lebih besar karena petanya digambar lebih kecil
 function gambarPeta() {
   const svg = $("peta"), C = 200, k = 178 / st.radius, { lo, hi } = st.meta.kampus, isi = [];
@@ -230,7 +247,7 @@ function gambarPeta() {
   isi.push(s("rect", { x: C - 7, y: C - 7, width: 14, height: 14, rx: 2, fill: INK }), teks(C, C + 10 + hurufPeta, t("gateway"), { "text-anchor": "middle", ...halo }), ...simpul);
   svg.replaceChildren(...isi);
   if (document.activeElement !== $("rad")) $("rad").value = angka(st.radius);
-  $("r-min").disabled = !geserRadius(-1); $("r-plus").disabled = !geserRadius(1);
+  $("r-plus").disabled = !geserRadius(1);
   if (fokus != null) svg.querySelector(`[data-i="${fokus}"]`)?.focus();
   window.sesudahPeta?.();
   jadwalRekom();
@@ -261,7 +278,7 @@ function setPosisi(i, dx, dy) {
   const n = st.cfg.nodes[i], k = 178 / st.radius;
   n.sudut_deg = Math.round(Math.atan2(dy, dx) * 1800 / Math.PI) / 10;
   n.jarak_m = Math.round(Math.max(0.1, Math.min(st.radius, Math.hypot(dx, dy) / k)) * 10) / 10;
-  const e = $("j-" + i); if (e) e.value = angka(n.jarak_m);
+  const e = $("j-" + i); if (e) e.value = n.jarak_m.toLocaleString(lokal(), { useGrouping: false });
   st.galat = null; gambarJalan(); gambarPeta();
 }
 function buatPeta() {
